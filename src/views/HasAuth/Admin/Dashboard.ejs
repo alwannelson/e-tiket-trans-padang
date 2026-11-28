@@ -1,0 +1,168 @@
+<!-- Dashboard Admin - Berbasis ERD Trans Padang -->
+<div class="p-6 md:p-8 max-w-7xl mx-auto">
+
+  <!-- Header -->
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-primary">Dasbor Ringkasan</h1>
+    <p class="text-sm text-gray-500 mt-1">Data transaksi dan operasional per hari ini</p>
+  </div>
+
+  <!-- Baris 1: Metrik Utama (Berdasarkan ERD) -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+
+    <!-- Pendapatan (Tiket Lunas) -->
+    <div class="bg-white border border-border rounded-lg p-5 border-l-4 border-l-green-500">
+      <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Pendapatan</p>
+      <p class="text-2xl font-bold text-primary mt-2">Rp 4.2<span class="text-sm font-normal text-gray-400 ml-1">Jt</span></p>
+      <p class="text-xs text-gray-400 mt-1">Dari tiket berstatus Lunas</p>
+    </div>
+
+    <!-- Tiket Terjual -->
+    <div class="bg-white border border-border rounded-lg p-5">
+      <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Tiket Terjual</p>
+      <p class="text-2xl font-bold text-primary mt-2">1.284</p>
+      <p class="text-xs text-gray-400 mt-1">Total transaksi hari ini</p>
+    </div>
+
+    <!-- Armada -->
+    <div class="bg-white border border-border rounded-lg p-5">
+      <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Armada Terdaftar</p>
+      <p class="text-2xl font-bold text-primary mt-2">45</p>
+      <p class="text-xs text-gray-400 mt-1">Tersebar di 12 rute aktif</p>
+    </div>
+
+    <!-- Pengguna -->
+    <div class="bg-white border border-border rounded-lg p-5">
+      <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Pengguna Aktif</p>
+      <p class="text-2xl font-bold text-primary mt-2">8.932</p>
+      <p class="text-xs text-gray-400 mt-1">Terdaftar di sistem</p>
+    </div>
+  </div>
+
+  <!-- Baris 2: Analisis Penjualan & Status -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+
+    <!-- Performa Rute (Kiri) -->
+    <div class="lg:col-span-2 bg-white border border-border rounded-lg p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-bold text-primary">Penjualan Tiket per Rute</h2>
+        <span class="text-xs text-gray-400">Berdasarkan tabel relasi rute</span>
+      </div>
+
+      <!-- Tabel mini untuk data rute -->
+      <div class="space-y-4">
+        <!-- Rute 1 -->
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span class="font-medium text-primary">Rute 1A (Anak Air - Pantai)</span>
+            <span class="text-gray-600">450 tiket</span>
+          </div>
+          <!-- Progress bar tanpa gradient -->
+          <div class="w-full bg-gray-100 rounded-full h-2">
+            <div class="bg-primary h-2 rounded-full" style="width: 85%"></div>
+          </div>
+        </div>
+        <!-- Rute 2 -->
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span class="font-medium text-primary">Rute 2B (Unand - Pasar Raya)</span>
+            <span class="text-gray-600">320 tiket</span>
+          </div>
+          <div class="w-full bg-gray-100 rounded-full h-2">
+            <div class="bg-primary h-2 rounded-full" style="width: 60%"></div>
+          </div>
+        </div>
+        <!-- Rute 3 -->
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span class="font-medium text-primary">Rute 3C (Airport - Bungus)</span>
+            <span class="text-gray-600">210 tiket</span>
+          </div>
+          <div class="w-full bg-gray-100 rounded-full h-2">
+            <div class="bg-primary h-2 rounded-full" style="width: 40%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Pembayaran (Kanan) -->
+    <div class="bg-white border border-border rounded-lg p-5">
+      <h2 class="text-sm font-bold text-primary mb-4">Status Pembayaran</h2>
+
+      <!-- List sederhana, bukan donut chart -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+          <div class="flex items-center gap-3">
+            <div class="w-2 h-2 rounded-full bg-green-500"></div>
+            <span class="text-sm text-gray-700">Lunas</span>
+          </div>
+          <span class="text-sm font-bold text-primary">942</span>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+          <div class="flex items-center gap-3">
+            <div class="w-2 h-2 rounded-full bg-yellow-500"></div>
+            <span class="text-sm text-gray-700">Pending</span>
+          </div>
+          <span class="text-sm font-bold text-primary">342</span>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+          <div class="flex items-center gap-3">
+            <div class="w-2 h-2 rounded-full bg-red-500"></div>
+            <span class="text-sm text-gray-700">Batal</span>
+          </div>
+          <span class="text-sm font-bold text-primary">12</span>
+        </div>
+      </div>
+      <div class="mt-4 pt-4 border-t border-border">
+        <p class="text-xs text-gray-400 text-center">Tingkat konversi pembayaran: 73%</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Baris 3: Tabel Data Gabungan (Armada & Rute) -->
+  <!-- Mengambil data dari tabel armada & rute -->
+  <div class="bg-white border border-border rounded-lg overflow-hidden">
+    <div class="px-5 py-4 border-b border-border flex items-center justify-between">
+      <h2 class="text-sm font-bold text-primary">Penugasan Armada & Rute</h2>
+      <a href="#" class="text-xs font-medium text-tertiary hover:underline">Kelola Rute & Armada</a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="border-b border-border bg-gray-50">
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide">Kode Armada</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide">Nomor Polisi</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide">Nama Rute</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide">Kapasitas</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide">Tahun Rilis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-border">
+            <td class="px-5 py-3 text-sm font-medium text-primary">ARM-001</td>
+            <td class="px-5 py-3 text-sm text-gray-600">B 7021 TP</td>
+            <td class="px-5 py-3 text-sm text-gray-600">Rute 1A (Anak Air - Pantai)</td>
+            <td class="px-5 py-3 text-sm text-gray-600">40 Kursi</td>
+            <td class="px-5 py-3 text-sm text-gray-600">2022</td>
+          </tr>
+          <tr class="border-b border-border">
+            <td class="px-5 py-3 text-sm font-medium text-primary">ARM-002</td>
+            <td class="px-5 py-3 text-sm text-gray-600">B 7034 TP</td>
+            <td class="px-5 py-3 text-sm text-gray-600">Rute 2B (Unand - Pasar Raya)</td>
+            <td class="px-5 py-3 text-sm text-gray-600">40 Kursi</td>
+            <td class="px-5 py-3 text-sm text-gray-600">2021</td>
+          </tr>
+          <tr class="border-b border-border">
+            <td class="px-5 py-3 text-sm font-medium text-primary">ARM-003</td>
+            <td class="px-5 py-3 text-sm text-gray-600">B 7056 TP</td>
+            <td class="px-5 py-3 text-sm text-gray-600">Rute 3C (Airport - Bungus)</td>
+            <td class="px-5 py-3 text-sm text-gray-600">32 Kursi</td>
+            <td class="px-5 py-3 text-sm text-gray-600">2023</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

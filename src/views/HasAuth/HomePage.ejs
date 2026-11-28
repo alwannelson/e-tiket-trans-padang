@@ -1,0 +1,138 @@
+<!-- Padding bawah pb-32 agar aman dari bottom bar -->
+<div class="p-4 md:p-8 max-w-4xl mx-auto pb-32 flex flex-col gap-6">
+
+    <!-- 1. CAROUSEL SECTION -->
+    <!-- Tetap elegan dengan overlay gelap agar teks putih terbaca -->
+    <section class="relative w-full h-48 md:h-72 rounded-xl overflow-hidden bg-gray-200 shadow-sm border border-border">
+        <div id="carousel-container" class="flex w-full h-full transition-transform duration-500 ease-in-out">
+            
+            <div class="w-full h-full flex-shrink-0 relative">
+                <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=1000&auto=format&fit=crop" alt="Bus Trans Padang" class="object-cover w-full h-full">
+                <div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/40 to-transparent flex items-end p-6">
+                    <div>
+                        <h2 class="text-white font-bold text-lg md:text-xl">Kemudahan Transportasi</h2>
+                        <p class="text-secondary/80 text-sm mt-1">Nikmati perjalanan nyaman di Kota Padang.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="w-full h-full flex-shrink-0 relative">
+                <img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?q=80&w=1000&auto=format&fit=crop" alt="Halte Bus" class="object-cover w-full h-full">
+                <div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/40 to-transparent flex items-end p-6">
+                    <div>
+                        <h2 class="text-white font-bold text-lg md:text-xl">Armada Modern</h2>
+                        <p class="text-secondary/80 text-sm mt-1">Bus terbaru dengan fasilitas lengkap.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full h-full flex-shrink-0 relative">
+                <img src="https://images.unsplash.com/photo-1557223562-6c77ef16210f?q=80&w=1000&auto=format&fit=crop" alt="Jalan Raya" class="object-cover w-full h-full">
+                <div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/40 to-transparent flex items-end p-6">
+                    <div>
+                        <h2 class="text-white font-bold text-lg md:text-xl">Jangkauan Luas</h2>
+                        <p class="text-secondary/80 text-sm mt-1">Terhubung ke seluruh penjuru kota.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
+            <button class="w-2 h-2 rounded-full bg-white transition-all carousel-dot"></button>
+            <button class="w-2 h-2 rounded-full bg-white/50 transition-all carousel-dot"></button>
+            <button class="w-2 h-2 rounded-full bg-white/50 transition-all carousel-dot"></button>
+        </div>
+    </section>
+
+    <!-- 2. NOTIFIKASI SECTION -->
+    <!-- Background putih, border kiri merah sebagai alert -->
+    <section>
+        <div class="bg-white border border-border border-l-4 border-l-red-500 rounded-r-lg p-4 flex items-start justify-between shadow-sm">
+            <div class="flex gap-3">
+                <div class="text-red-500 mt-0.5">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-primary">Tiket Anda akan hangus</h3>
+                    <p class="text-xs text-gray-500 mt-1">Sisa waktu pembayaran: 15 menit 20 detik.</p>
+                </div>
+            </div>
+            <!-- Teks "Lihat" pakai warna navy pekat -->
+            <a href="#" class="text-sm font-bold text-primary hover:text-tertiary underline decoration-2 underline-offset-4 transition-colors whitespace-nowrap ml-4">Lihat</a>
+        </div>
+    </section>
+
+    <!-- 3. NEWS SECTION -->
+    <section>
+        <div class="flex items-center justify-between mb-4">
+            <!-- Judul section pakai navy pekat -->
+            <h2 class="text-lg font-bold text-primary">Berita Terbaru</h2>
+            <a href="#" class="text-sm font-medium text-gray-500 hover:text-primary transition-colors">Lihat Semua</a>
+        </div>
+        
+        <div class="flex flex-col gap-3">
+            <!-- News Item -->
+            <article class="bg-white p-4 rounded-lg border border-border flex gap-4 hover:shadow-md transition-shadow cursor-pointer">
+                <div class="w-24 h-24 flex-shrink-0 bg-gray-100 rounded-md overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1590075865003-e48277faa558?q=80&w=200&auto=format&fit=crop" alt="News" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col justify-center">
+                    <!-- Badge kategori pakai warna navy muda (tertiary) -->
+                    <span class="text-[10px] font-bold text-tertiary uppercase tracking-wider mb-1">Pengumuman</span>
+                    <h3 class="text-sm font-bold text-primary leading-snug line-clamp-2">Penyesuaian Tarif Trans Padang Mulai Bulan Depan</h3>
+                    <p class="text-xs text-gray-500 mt-2 line-clamp-2">Pemerintah kota mengumumkan penyesuaian tarif untuk mendukung operasional armada...</p>
+                </div>
+            </article>
+
+            <!-- News Item 2 -->
+            <article class="bg-white p-4 rounded-lg border border-border flex gap-4 hover:shadow-md transition-shadow cursor-pointer">
+                <div class="w-24 h-24 flex-shrink-0 bg-gray-100 rounded-md overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=200&auto=format&fit=crop" alt="News" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col justify-center">
+                    <span class="text-[10px] font-bold text-tertiary uppercase tracking-wider mb-1">Info Rute</span>
+                    <h3 class="text-sm font-bold text-primary leading-snug line-clamp-2">Rute Baru: Terminal Anak Air - Pantai Padang</h3>
+                    <p class="text-xs text-gray-500 mt-2 line-clamp-2">Mempermudah akses wisatawan dan warga lokal menuju kawasan pantai...</p>
+                </div>
+            </article>
+        </div>
+    </section>
+</div>
+
+<!-- Script Carousel -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const container = document.getElementById('carousel-container');
+        const dots = document.querySelectorAll('.carousel-dot');
+        const totalSlides = dots.length;
+        let currentIndex = 0;
+
+        function updateCarousel() {
+            container.style.transform = `translateX(-${currentIndex * 100}%)`;
+            dots.forEach((dot, index) => {
+                if (index === currentIndex) {
+                    dot.classList.remove('bg-white/50', 'w-2');
+                    dot.classList.add('bg-white', 'w-6');
+                } else {
+                    dot.classList.remove('bg-white', 'w-6');
+                    dot.classList.add('bg-white/50', 'w-2');
+                }
+            });
+        }
+
+        function nextSlide() {
+            currentIndex = (currentIndex + 1) % totalSlides;
+            updateCarousel();
+        }
+
+        setInterval(nextSlide, 4000);
+
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                currentIndex = index;
+                updateCarousel();
+            });
+        });
+    });
+</script>

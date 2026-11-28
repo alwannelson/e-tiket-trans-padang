@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'Daftar - e-Tiket Trans Padang' %></title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        tp: {
+                            blue: '#0F52BA',      /* Warna biru khas Trans Padang / BUMN */
+                            hover: '#0C4196',     /* Shade untuk hover state */
+                            dark: '#0A2540',      /* Neutral text dark */
+                            bg: '#F4F6F8',        /* Slate/Gray light neutral background */
+                            border: '#E2E8F0',    /* Soft clean border */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-tp-bg font-sans text-tp-dark min-h-screen flex items-center justify-center p-4 sm:p-6 antialiased">
+
+    <!-- Card Wrapper (Desain Clean & Rasional) -->
+    <div class="w-full max-w-lg bg-white rounded-lg border border-tp-border shadow-sm overflow-hidden my-8">
+        
+        <!-- Header Image & Official Identity -->
+        <div class="relative h-44 bg-tp-dark overflow-hidden">
+            <!-- Header Background Image -->
+            <img 
+                src="/images/armada/transpadang.jpeg" 
+                alt="Bus Trans Padang" 
+                class="w-full h-full object-cover opacity-60"
+                onerror="this.src='https://placehold.co/800x400/0F52BA/ffffff?text=Trans+Padang';"
+            />
+            
+            <!-- Gradient Layer -->
+            <div class="absolute inset-0 bg-gradient-to-t from-tp-dark/90 via-tp-dark/40 to-transparent"></div>
+
+            <!-- Header Content -->
+            <div class="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between">
+                <div>
+                    <div class="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-sm border border-white/20 px-2.5 py-1 rounded text-white text-xs font-semibold mb-2">
+                        <i class="fa-solid fa-bus text-xs"></i>
+                        <span>Layanan Uji Coba</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-white tracking-tight">e-Tiket Trans Padang</h1>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Container -->
+        <div class="p-6 sm:p-8">
+
+            <!-- Title & Subtitle -->
+            <div class="mb-6">
+                <h2 class="text-lg font-bold text-slate-900">Buat Akun Baru</h2>
+                <p class="text-xs text-slate-500 mt-1">Lengkapi data diri Anda untuk mulai memesan tiket bus Trans Padang.</p>
+            </div>
+
+            <div id="error-container">
+            <!-- Global Error Message Alert (EJS) -->
+            <% if (typeof errors !== 'undefined' && errors && errors.global) { %>
+                <div class="mb-5 p-3.5 bg-red-50 border border-red-200 rounded-md flex items-start space-x-3 text-red-800" role="alert">
+                    <i class="fa-solid fa-circle-exclamation text-red-600 mt-0.5 text-sm flex-shrink-0"></i>
+                    <div class="flex-1 text-xs leading-relaxed">
+                        <span class="font-semibold block mb-0.5">Pendaftaran Gagal</span>
+                        <%= errors.global %>
+                    </div>
+                </div>
+            <% } %>
+            </div>
+
+            <!-- Form Registrasi -->
+            <form id="registerForm" action="/register" method="POST" class="space-y-4" novalidate>
+                
+                <!-- Nama Lengkap -->
+                <div>
+                    <label for="fullname" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+                    <input 
+                        type="text" 
+                        id="fullname" 
+                        name="fullname" 
+                        value="<%= typeof oldData !== 'undefined' && oldData && oldData.fullname ? oldData.fullname : '' %>"
+                        required
+                        placeholder="Contoh: Budi Santoso"
+                        class="w-full px-3 py-2.5 bg-white border <%= (typeof errors !== 'undefined' && errors && errors.fullname) ? 'border-red-500' : 'border-slate-300' %> rounded text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-tp-blue focus:ring-1 focus:ring-tp-blue transition-colors"
+                    />
+                    <% if (typeof errors !== 'undefined' && errors && errors.fullname) { %>
+                        <p class="field-error mt-1 text-xs text-red-600 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-exclamation text-[10px]"></i>
+                            <span><%= errors.fullname %></span>
+                        </p>
+                    <% } %>
+                </div>
+
+                <!-- Username (Min 6 huruf) -->
+                <div>
+                    <label for="username" class="block text-xs font-semibold text-slate-700 mb-1.5">Username <span class="text-slate-400 font-normal">(Min. 6 karakter)</span></label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        value="<%= typeof oldData !== 'undefined' && oldData && oldData.username ? oldData.username : '' %>"
+                        required
+                        minlength="6"
+                        placeholder="Contoh: budisantoso"
+                        class="w-full px-3 py-2.5 bg-white border <%= (typeof errors !== 'undefined' && errors && errors.username) ? 'border-red-500' : 'border-slate-300' %> rounded text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-tp-blue focus:ring-1 focus:ring-tp-blue transition-colors"
+                    />
+                    <% if (typeof errors !== 'undefined' && errors && errors.username) { %>
+                        <p class="field-error mt-1 text-xs text-red-600 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-exclamation text-[10px]"></i>
+                            <span><%= errors.username %></span>
+                        </p>
+                    <% } %>
+                </div>
+
+                <!-- Grid untuk Password & Konfirmasi Password -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Password -->
+                    <div>
+                        <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+                        <div class="relative">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                required
+                                placeholder="••••••••"
+                                class="w-full pl-3 pr-10 py-2.5 bg-white border <%= (typeof errors !== 'undefined' && errors && errors.password) ? 'border-red-500' : 'border-slate-300' %> rounded text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-tp-blue focus:ring-1 focus:ring-tp-blue transition-colors"
+                            />
+                            <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none">
+                                <i class="fa-regular fa-eye text-sm" id="eyeIcon1"></i>
+                            </button>
+                        </div>
+                        <% if (typeof errors !== 'undefined' && errors && errors.password) { %>
+                            <p class="field-error mt-1 text-xs text-red-600 flex items-center gap-1">
+                                <i class="fa-solid fa-circle-exclamation text-[10px]"></i>
+                                <span><%= errors.password %></span>
+                            </p>
+                        <% } %>
+                    </div>
+
+                    <!-- Konfirmasi Password -->
+                    <div>
+                        <label for="confirmPassword" class="block text-xs font-semibold text-slate-700 mb-1.5">Konfirmasi Password</label>
+                        <div class="relative">
+                            <input 
+                                type="password" 
+                                id="confirmPassword" 
+                                name="confirmPassword" 
+                                required
+                                placeholder="••••••••"
+                                class="w-full pl-3 pr-10 py-2.5 bg-white border <%= (typeof errors !== 'undefined' && errors && errors.confirmPassword) ? 'border-red-500' : 'border-slate-300' %> rounded text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-tp-blue focus:ring-1 focus:ring-tp-blue transition-colors"
+                            />
+                            <button type="button" id="toggleConfirmPassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none">
+                                <i class="fa-regular fa-eye text-sm" id="eyeIcon2"></i>
+                            </button>
+                        </div>
+                        <% if (typeof errors !== 'undefined' && errors && errors.confirmPassword) { %>
+                            <p class="field-error mt-1 text-xs text-red-600 flex items-center gap-1">
+                                <i class="fa-solid fa-circle-exclamation text-[10px]"></i>
+                                <span><%= errors.confirmPassword %></span>
+                            </p>
+                        <% } %>
+                        <p id="confirmPasswordMatchError" class="hidden mt-1 text-xs text-red-600 flex items-center gap-1" role="alert">
+                            <i class="fa-solid fa-circle-exclamation text-[10px]"></i>
+                            <span>Konfirmasi password tidak cocok.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Grid untuk Tanggal Lahir & Telepon -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Tanggal Lahir -->
+                    <div>
+                        <label for="birthdate" class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Lahir <span class="text-slate-400 font-normal">(Min. 10 Tahun)</span></label>
+                        <input 
+                            type="date" 
+                            id="birthdate" 
+                            name="birthdate" 
+                            value="<%= typeof oldData !== 'undefined' && oldData && oldData.birthdate ? oldData.birthdate : '' %>"
+                            required
+                            class="w-full px-3 py-2.5 bg-white border <%= (typeof errors !== 'undefined' && errors && errors.birthdate) ? 'border-red-500' : 'border-slate-300' %> rounded text-sm text-slate-900 focus:outline-none focus:border-tp-blue focus:ring-1 focus:ring-tp-blue transition-colors"
+                        />
+                        <% if (typeof errors !== 'undefined' && errors && errors.birthdate) { %>
+                            <p class="field-error mt-1 text-xs text-red-600 flex items-center gap-1">
+                                <i class="fa-solid fa-circle-exclamation text-[10px]"></i>
+                                <span><%= errors.birthdate %></span>
+                            </p>
+                        <% } %>
+                    </div>
+
+                    <!-- Telepon -->
+                    <div>
+                        <label for="phone" class="block text-xs font-semibold text-slate-700 mb-1.5">No. Telepon / WhatsApp</label>
+                        <input 
+                            type="tel" 
+                            id="phone" 
+                            name="phone" 
+                            value="<%= typeof oldData !== 'undefined' && oldData && oldData.phone ? oldData.phone : '' %>"
+                            required
+                            placeholder="081234567890"
+                            class="w-full px-3 py-2.5 bg-white border <%= (typeof errors !== 'undefined' && errors && errors.phone) ? 'border-red-500' : 'border-slate-300' %> rounded text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-tp-blue focus:ring-1 focus:ring-tp-blue transition-colors"
+                        />
+                        <% if (typeof errors !== 'undefined' && errors && errors.phone) { %>
+                            <p class="field-error mt-1 text-xs text-red-600 flex items-center gap-1">
+                                <i class="fa-solid fa-circle-exclamation text-[10px]"></i>
+                                <span><%= errors.phone %></span>
+                            </p>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Email</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        value="<%= typeof oldData !== 'undefined' && oldData && oldData.email ? oldData.email : '' %>"
+                        required
+                        placeholder="nama@domain.com"
+                        class="w-full px-3 py-2.5 bg-white border <%= (typeof errors !== 'undefined' && errors && errors.email) ? 'border-red-500' : 'border-slate-300' %> rounded text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-tp-blue focus:ring-1 focus:ring-tp-blue transition-colors"
+                    />
+                    <% if (typeof errors !== 'undefined' && errors && errors.email) { %>
+                        <p class="field-error mt-1 text-xs text-red-600 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-exclamation text-[10px]"></i>
+                            <span><%= errors.email %></span>
+                        </p>
+                    <% } %>
+                </div>
+
+                <!-- Alamat -->
+                <div>
+                    <label for="address" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Lengkap</label>
+                    <textarea 
+                        id="address" 
+                        name="address" 
+                        rows="2"
+                        required
+                        placeholder="Masukkan alamat domisili Anda..."
+                        class="w-full px-3 py-2.5 bg-white border <%= (typeof errors !== 'undefined' && errors && errors.address) ? 'border-red-500' : 'border-slate-300' %> rounded text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-tp-blue focus:ring-1 focus:ring-tp-blue transition-colors resize-none"
+                    ><%= typeof oldData !== 'undefined' && oldData && oldData.address ? oldData.address : '' %></textarea>
+                    <% if (typeof errors !== 'undefined' && errors && errors.address) { %>
+                        <p class="field-error mt-1 text-xs text-red-600 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-exclamation text-[10px]"></i>
+                            <span><%= errors.address %></span>
+                        </p>
+                    <% } %>
+                </div>
+
+                <!-- Checkbox Syarat & Ketentuan serta Privacy Policy -->
+                <div class="flex items-start pt-2">
+                    <div class="flex items-h-5 items-center">
+                        <input 
+                            type="checkbox" 
+                            id="termsCheckbox" 
+                            name="terms"
+                            class="h-4 w-4 text-tp-blue border-slate-300 rounded focus:ring-tp-blue cursor-pointer"
+                        />
+                    </div>
+                    <div class="ml-2 text-xs">
+                        <label for="termsCheckbox" class="text-slate-600 cursor-pointer select-none">
+                            Saya menyetujui <a href="/terms" target="_blank" class="text-tp-blue font-semibold hover:underline">Syarat & Ketentuan</a> serta <a href="/privacy" target="_blank" class="text-tp-blue font-semibold hover:underline">Kebijakan Privasi</a> yang berlaku.
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit Button (Disabled by Default) -->
+                <button 
+                    type="submit" 
+                    id="submitBtn"
+                    disabled
+                    class="w-full mt-3 py-2.5 px-4 bg-tp-blue hover:bg-tp-hover active:bg-blue-900 text-white font-semibold text-sm rounded shadow-sm transition-colors duration-150 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-400"
+                >
+                    <span>Daftar Akun Baru</span>
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+            </form>
+
+            <!-- Separator -->
+            <div class="relative my-6">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-slate-200"></div>
+                </div>
+                <div class="relative flex justify-center text-xs">
+                    <span class="bg-white px-3 text-slate-400">Sudah punya akun?</span>
+                </div>
+            </div>
+
+            <!-- Login Link / Button -->
+            <a 
+                href="/login" 
+                class="w-full inline-flex items-center justify-center py-2.5 px-4 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm rounded transition-colors duration-150"
+            >
+                Masuk ke Akun
+            </a>
+
+        </div>
+
+        <!-- Footer Notice -->
+        <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 text-center">
+            <p class="text-[11px] text-slate-500">
+                Uji Coba e-Tiket Trans Padang oleh Mahasiswa Jayanusa &bull; <%= new Date().getFullYear() %>
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Script Vanilla JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Toggle Show/Hide Password (Password 1)
+            const toggleBtn1 = document.getElementById('togglePassword');
+            const passwordInput = document.getElementById('password');
+            const eyeIcon1 = document.getElementById('eyeIcon1');
+
+            if (toggleBtn1 && passwordInput && eyeIcon1) {
+                toggleBtn1.addEventListener('click', function() {
+                    const isPassword = passwordInput.type === 'password';
+                    passwordInput.type = isPassword ? 'text' : 'password';
+                    eyeIcon1.className = isPassword ? 'fa-regular fa-eye-slash text-slate-600' : 'fa-regular fa-eye text-slate-400';
+                });
+            }
+
+            // 2. Toggle Show/Hide Confirm Password (Password 2)
+            const toggleBtn2 = document.getElementById('toggleConfirmPassword');
+            const confirmInput = document.getElementById('confirmPassword');
+            const eyeIcon2 = document.getElementById('eyeIcon2');
+            const confirmMatchError = document.getElementById('confirmPasswordMatchError');
+
+            if (toggleBtn2 && confirmInput && eyeIcon2) {
+                toggleBtn2.addEventListener('click', function() {
+                    const isPassword = confirmInput.type === 'password';
+                    confirmInput.type = isPassword ? 'text' : 'password';
+                    eyeIcon2.className = isPassword ? 'fa-regular fa-eye-slash text-slate-600' : 'fa-regular fa-eye text-slate-400';
+                });
+            }
+
+            // 3. Realtime Frontend Validation: Confirm Password match per key typed
+            if (passwordInput && confirmInput && confirmMatchError) {
+                const validatePasswordMatch = function() {
+                    const hasConfirmation = confirmInput.value.length > 0;
+                    const passwordsMatch = confirmInput.value === passwordInput.value;
+                    const hasMismatch = hasConfirmation && !passwordsMatch;
+
+                    confirmInput.setCustomValidity(
+                        hasMismatch ? 'Konfirmasi kata sandi tidak cocok.' : ''
+                    );
+                    confirmMatchError.classList.toggle('hidden', !hasMismatch);
+                    confirmInput.classList.toggle('border-red-500', hasMismatch);
+                    confirmInput.classList.toggle('border-slate-300', !hasMismatch);
+                };
+
+                confirmInput.addEventListener('input', validatePasswordMatch);
+                passwordInput.addEventListener('input', validatePasswordMatch);
+            }
+
+            // 4. Terms and Privacy Checkbox Toggle Submit Button State
+            const termsCheckbox = document.getElementById('termsCheckbox');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (termsCheckbox && submitBtn) {
+                // Set initial state
+                submitBtn.disabled = !termsCheckbox.checked;
+
+                termsCheckbox.addEventListener('change', function() {
+                    submitBtn.disabled = !this.checked;
+                });
+            }
+
+            // 5. Auto-clear field error saat pengguna mengetik ulang
+            const formInputs = document.querySelectorAll('#registerForm input, #registerForm textarea');
+            formInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    if (this !== confirmInput) {
+                        this.classList.remove('border-red-500');
+                        this.classList.add('border-slate-300');
+                    }
+
+                    const fieldWrapper = this.closest('div');
+                    if (fieldWrapper) {
+                        const errorMsg = fieldWrapper.querySelector('.field-error');
+                        if (errorMsg) {
+                            errorMsg.remove();
+                        }
+                    }
+                });
+            });
+
+            const errContainer = document.getElementById('error-container')
+            setTimeout(() => {
+                errContainer.style.display = 'none'
+            }, 4000)
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+const express = require('express')
+const Router = express.Router()
+
+const controller = {
+    global: {
+        authController: require('../controllers/Auth/authController'),
+    },
+    user: {
+        homeController: require('../controllers/User/Home/index'),
+    },
+    admin: {
+        dashboardController: require('../controllers/Admin/Dashboard/index'),
+        shelterController: require('../controllers/Admin/Shelters'),
+        busController: require('../controllers/Admin/Buses')
+    }
+}
+
+const middlewares = {
+    authMiddleware: require('../middlewares/MIDD_auth'),
+    multerMiddleware: require('../middlewares/MIDD_multer')
+}
+
+Router.get('/', controller.global.authController.mainRoute)
+Router.get('/login', controller.global.authController.getLoginPage)
+Router.get('/register', controller.global.authController.getRegisterPage)
+Router.post('/register', controller.global.authController.postRegister)
+Router.post('/login', controller.global.authController.postLogin)
+Router.get('/logout', controller.global.authController.postLogout)
+
+// User Routes ===============================================================================>O<=================================
+
+Router.get(
+    '/home',
+    middlewares.authMiddleware.tokenCheck,
+    controller.user.homeController.getHomePage
+)
+
+// Admin Routes ==============================================================================>O<=================================
+
+Router.get(
+    '/dashboard',
+    middlewares.authMiddleware.tokenCheck,
+    middlewares.authMiddleware.roleCheck('admin'),
+    controller.admin.dashboardController.getDashboard
+)
+
+// Shelter Routes ========================================>
+
+Router.get(
+    '/shelters',
+    middlewares.authMiddleware.tokenCheck,
+    middlewares.authMiddleware.roleCheck('admin'),
+    controller.admin.shelterController.getSheltersPage
+)
+
+Router.get(
+    '/shelters/data',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.shelterController.getAllShelters
+)
+
+Router.post(
+    '/shelters/new',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.shelterController.createNewShelter
+)
+
+Router.put(
+    '/shelters/:id',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.shelterController.editShelterById
+)
+
+Router.delete(
+    '/shelters/:id',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.shelterController.deleteShelterById
+)
+
+Router.post(
+    '/shelters/import-excel',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    middlewares.multerMiddleware.uploadExcel.single('excel_file'),
+    controller.admin.shelterController.importExcel
+)
+
+// Bus Routes ========================================>
+
+Router.get(
+    '/buses',
+    middlewares.authMiddleware.tokenCheck,
+    middlewares.authMiddleware.roleCheck('admin'),
+    controller.admin.busController.getBusesPage
+)
+
+Router.get(
+    '/buses/data',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.busController.getAllBuses
+)
+
+Router.post(
+    '/buses/new',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.busController.craeteNewBus
+)
+
+Router.put(
+    '/buses/:id',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.busController.editBusById
+)
+
+module.exports = Router

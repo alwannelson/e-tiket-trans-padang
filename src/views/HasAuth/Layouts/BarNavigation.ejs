@@ -1,0 +1,156 @@
+<% const UserSession=user_session; const currentPage=active_page %>
+
+  <% if (UserSession.role==='admin' ) { %>
+
+    <button id="hamburger-btn"
+      class="md:hidden fixed top-4 left-4 z-[60] p-2 bg-primary text-white rounded-md shadow-md focus:outline-none">
+      <i class="fa-solid fa-bars text-xl"></i>
+    </button>
+
+    <div id="sidebar-overlay"
+      class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40 transition-opacity duration-300 opacity-0 md:hidden">
+    </div>
+    <aside id="sidebar-menu"
+      class="fixed md:relative top-0 left-0 z-50 w-64 h-full bg-primary text-white shadow-2xl md:shadow-lg flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out flex-shrink-0">
+      <div class="p-6 border-b border-white/10 flex items-center justify-between">
+        <div class="flex min-w-0 items-center gap-3">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary font-bold text-primary">
+            <%= UserSession.fullname.charAt(0).toUpperCase() %>
+          </div>
+          <div class="min-w-0">
+            <p class="break-words text-sm font-medium leading-5">Hai, <%= UserSession.fullname %></p>
+            <p class="mt-1 text-xs text-white/70">Administrator</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto py-4 px-3 flex flex-col gap-1">
+        <a href="/dashboard"
+          class="<%= currentPage === 'dashboard' ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white' %> flex items-center justify-between px-4 py-2.5 rounded-md transition-colors group">
+          <div class="flex items-center gap-3">
+            <i
+              class="fa-solid fa-house <%= currentPage === 'dashboard' ? 'text-tertiary' : '' %> w-5 text-center transition-colors"></i>
+            <span>Dasbor</span>
+          </div>
+          <i
+            class="fa-solid fa-chevron-right text-[10px] <%= currentPage === 'dashboard' ? 'text-white/80' : 'text-white/30 group-hover:text-white/80' %> transition-colors"></i>
+        </a>
+        <a href="/admin/rute"
+          class="<%= currentPage === 'rute' ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white' %> flex items-center justify-between px-4 py-2.5 rounded-md transition-colors group">
+          <div class="flex items-center gap-3">
+            <i
+              class="fa-solid fa-route <%= currentPage === 'rute' ? 'text-tertiary' : '' %> w-5 text-center transition-colors"></i>
+            <span>Koridor</span>
+          </div>
+          <i
+            class="fa-solid fa-chevron-right text-[10px] <%= currentPage === 'rute' ? 'text-white/80' : 'text-white/30 group-hover:text-white/80' %> transition-colors"></i>
+        </a>
+        <a href="/shelters"
+          class="<%= currentPage === 'shelters' ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white' %> flex items-center justify-between px-4 py-2.5 rounded-md transition-colors group">
+          <div class="flex items-center gap-3">
+            <i
+              class="fa-solid fa-people-roof <%= currentPage === 'shelters' ? 'text-tertiary' : '' %> w-5 text-center transition-colors"></i>
+            <span>Halte</span>
+          </div>
+          <i
+            class="fa-solid fa-chevron-right text-[10px] <%= currentPage === 'shelters' ? 'text-white/80' : 'text-white/30 group-hover:text-white/80' %> transition-colors"></i>
+        </a>
+        <a href="/buses"
+          class="<%= currentPage === 'armada' ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white' %> flex items-center justify-between px-4 py-2.5 rounded-md transition-colors group">
+          <div class="flex items-center gap-3">
+            <i
+              class="fa-solid fa-bus <%= currentPage === 'buses' ? 'text-tertiary' : '' %> w-5 text-center transition-colors"></i>
+            <span>Armada</span>
+          </div>
+          <i
+            class="fa-solid fa-chevron-right text-[10px] <%= currentPage === 'armada' ? 'text-white/80' : 'text-white/30 group-hover:text-white/80' %> transition-colors"></i>
+        </a>
+        <% const isLaporanActive=['laporan', 'laporan-rute' , 'laporan-armada' , 'laporan-transaksi'
+          ].includes(currentPage); %>
+          <div class="relative group">
+            <button
+              class="<%= isLaporanActive ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white' %> flex items-center justify-between px-4 py-2.5 rounded-md transition-colors w-full text-left">
+              <div class="flex items-center gap-3">
+                <i
+                  class="fa-solid fa-file-lines <%= isLaporanActive ? 'text-tertiary' : '' %> w-5 text-center transition-colors"></i>
+                <span>Laporan</span>
+              </div>
+              <i
+                class="fa-solid fa-chevron-right text-[10px] <%= isLaporanActive ? 'text-white/80 rotate-90' : 'text-white/30 group-hover:text-white/80 group-hover:rotate-90' %> transition-transform duration-300 ease-in-out"></i>
+            </button>
+
+            <div
+              class="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-300 ease-in-out <%= isLaporanActive ? 'grid-rows-[1fr]' : '' %>">
+              <div class="overflow-hidden">
+                <div
+                  class="flex flex-col ml-11 mt-1 gap-1 border-l border-white/10 pl-2 opacity-0 -translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-in-out delay-75 <%= isLaporanActive ? 'opacity-100 translate-y-0' : '' %>">
+                  <a href="/admin/laporan/rute"
+                    class="px-3 py-2 text-sm <%= currentPage === 'laporan-rute' ? 'text-white bg-white/5' : 'text-white/60 hover:text-white hover:bg-white/5' %> rounded-md transition-colors">Rute
+                    & Halte</a>
+                  <a href="/admin/laporan/armada"
+                    class="px-3 py-2 text-sm <%= currentPage === 'laporan-armada' ? 'text-white bg-white/5' : 'text-white/60 hover:text-white hover:bg-white/5' %> rounded-md transition-colors">Armada</a>
+                  <a href="/admin/laporan/transaksi"
+                    class="px-3 py-2 text-sm <%= currentPage === 'laporan-transaksi' ? 'text-white bg-white/5' : 'text-white/60 hover:text-white hover:bg-white/5' %> rounded-md transition-colors">Transaksi</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="h-4"></div>
+          <a href="/admin/akun"
+            class="<%= currentPage === 'akun' ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white' %> flex items-center justify-between px-4 py-2.5 rounded-md transition-colors group">
+            <div class="flex items-center gap-3">
+              <i
+                class="fa-solid fa-user <%= currentPage === 'akun' ? 'text-tertiary' : '' %> w-5 text-center transition-colors"></i>
+              <span>Akun</span>
+            </div>
+            <i
+              class="fa-solid fa-chevron-right text-[10px] <%= currentPage === 'akun' ? 'text-white/80' : 'text-white/30 group-hover:text-white/80' %> transition-colors"></i>
+          </a>
+
+          <a href="/logout"
+            class="flex items-center justify-between px-4 py-2.5 rounded-md hover:bg-red-500/20 text-red-300 hover:text-red-200 transition-colors mt-2 group">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center"></i>
+              <span>Keluar</span>
+            </div>
+            <i
+              class="fa-solid fa-chevron-right text-[10px] text-red-300/50 group-hover:text-red-200 transition-colors"></i>
+          </a>
+      </div>
+    </aside>
+
+    <% } else { %>
+
+      <nav
+        class="fixed bottom-0 left-0 right-0 bg-primary text-white border-t border-white/10 flex justify-center items-center h-16 z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+        <div class="w-full max-w-lg flex justify-between items-center px-4">
+          <a href="#" class="flex flex-col items-center justify-center w-16 h-full group">
+            <i class="fa-solid fa-house text-lg group-hover:-translate-y-0.5 transition-transform text-tertiary"></i>
+            <span class="text-[10px] mt-1 font-medium text-white">Utama</span>
+          </a>
+          <a href="#"
+            class="flex flex-col items-center justify-center w-16 h-full text-white/60 hover:text-white group transition-colors">
+            <i class="fa-solid fa-ticket text-lg group-hover:-translate-y-0.5 transition-transform"></i>
+            <span class="text-[10px] mt-1">Tiket</span>
+          </a>
+          <div class="flex flex-col items-center justify-center relative w-16 h-full">
+            <div
+              class="absolute -top-4 w-12 h-12 bg-tertiary rounded-full flex items-center justify-center text-white border-4 border-primary shadow-md">
+              <i class="fa-solid fa-bus text-lg"></i>
+            </div>
+            <span class="text-[10px] mt-6 text-white/80">Trans</span>
+          </div>
+          <a href="#"
+            class="flex flex-col items-center justify-center w-16 h-full text-white/60 hover:text-white group transition-colors">
+            <i class="fa-regular fa-newspaper text-lg group-hover:-translate-y-0.5 transition-transform"></i>
+            <span class="text-[10px] mt-1">Berita</span>
+          </a>
+          <a href="#"
+            class="flex flex-col items-center justify-center w-16 h-full text-white/60 hover:text-white group transition-colors">
+            <i class="fa-regular fa-user text-lg group-hover:-translate-y-0.5 transition-transform"></i>
+            <span class="text-[10px] mt-1">Akun</span>
+          </a>
+        </div>
+      </nav>
+      <% } %>

@@ -1,0 +1,713 @@
+<!-- Halaman Master Halte -->
+<div class="p-6 md:p-8 max-w-7xl mx-auto h-full flex flex-col">
+
+  <!-- Header Halaman & Tombol Tambah -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-primary">Master Halte</h1>
+      <p class="text-sm text-gray-500 mt-1">Kelola data titik pemberhentian bus Trans Padang.</p>
+    </div>
+
+    <!-- Container untuk menampung kedua tombol -->
+    <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+
+      <!-- Tombol Import (Secondary Style) -->
+      <!-- Menggunakan border tipis agar tidak bersaing dengan tombol utama -->
+      
+        <button onclick="openModal('modal-import')" class="inline-flex items-center justify-center gap-2 bg-white border border-border text-gray-700 hover:bg-green-200 hover:text-black text-sm font-medium px-4 py-2 rounded-md transition-colors w-full sm:w-auto">
+          <i class="fa-solid fa-download text-black "></i>
+          Import Excel
+        </button>
+
+      <!-- Tombol Tambah (Primary Style) -->
+      <button onclick="openModal('modal-tambah')" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white text-sm font-medium px-4 py-2 rounded-md transition-colors w-full sm:w-auto">
+        <i class="fa-solid fa-plus"></i>
+        Tambah Halte
+      </button>
+
+    </div>
+  </div>
+
+
+  <!-- MODAL IMPORT EXCEL -->
+  <div id="modal-import" class="hidden fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-200">
+      <div class="px-5 py-4 border-b border-border flex justify-between items-center">
+        <h3 class="text-lg font-bold text-primary">Import Data Halte</h3>
+        <button onclick="closeModal('modal-import')" class="text-gray-400 hover:text-primary transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="form-import">
+        <div class="p-5 flex flex-col gap-4">
+          <div class="bg-blue-50 border-l-4 border-l-blue-500 p-3 rounded-r-sm">
+            <p class="text-xs text-blue-800 leading-relaxed">
+              Pastikan file Excel memiliki header: <strong>Nama Halte</strong> dan <strong>Alamat</strong>.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">File Excel (.xlsx / .xls)</label>
+            <input type="file" name="excel_file" accept=".xlsx, .xls" required class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/90 file:cursor-pointer">
+          </div>
+        </div>
+        <div class="px-5 py-4 bg-gray-50 border-t border-border flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-import')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary transition-colors">Batal</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium bg-primary text-white rounded-md hover:bg-primary/90 transition-colors">Upload & Import</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Filter & Search Bar -->
+  <div class="bg-white border border-border rounded-lg p-4 mb-4 shadow-sm flex flex-col md:flex-row gap-3">
+    <div class="flex-1 relative">
+      <i class="fa-solid fa-people-roof absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+      <input type="text" id="search-nama" onkeyup="filterTable()" placeholder="Cari nama halte..." class="w-full pl-9 pr-4 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-tertiary focus:border-tertiary transition-colors">
+    </div>
+    <div class="flex-1 relative">
+      <i class="fa-solid fa-location-dot absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+      <input type="text" id="search-alamat" onkeyup="filterTable()" placeholder="Cari alamat..." class="w-full pl-9 pr-4 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-tertiary focus:border-tertiary transition-colors">
+    </div>
+  </div>
+
+  <!-- Tabel Data Halte -->
+  <div class="bg-white border border-border rounded-lg overflow-hidden flex-1 flex flex-col">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left" id="table-halte">
+        <thead>
+          <tr class="border-b border-border bg-gray-50">
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide w-16">No.</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide">Nama Halte</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide">Alamat</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide text-right w-32">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <!-- Data akan dirender oleh JavaScript -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="hidden flex-1 flex flex-col items-center justify-center py-12">
+      <div class="w-8 h-8 border-4 border-gray-200 border-t-primary rounded-full animate-spin mb-3"></div>
+      <p class="text-sm text-gray-500">Memuat data...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden flex-1 flex flex-col items-center justify-center py-12 text-gray-400">
+      <i class="fa-solid fa-folder-open text-4xl mb-3 text-gray-300"></i>
+      <p class="text-sm">Data halte tidak ditemukan.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: TAMBAH                              -->
+<!-- ========================================== -->
+<div id="modal-tambah" class="hidden fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-200">
+    <div class="px-5 py-4 border-b border-border flex justify-between items-center">
+      <h3 class="text-lg font-bold text-primary">Tambah Halte Baru</h3>
+      <button type="button" onclick="closeModal('modal-tambah')" class="text-gray-400 hover:text-primary transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <form id="form-create">
+      <div class="p-5 flex flex-col gap-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Nama Halte</label>
+          <input type="text" name="shelter_name" required placeholder="Contoh: Halte Siteba" class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Alamat Lengkap</label>
+          <textarea rows="3" name="shelter_address" required placeholder="Masukkan alamat..." class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors resize-none"></textarea>
+        </div>
+      </div>
+      <div class="px-5 py-4 bg-gray-50 border-t border-border flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-tambah')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary transition-colors">Batal</button>
+        <button type="submit" class="px-4 py-2 text-sm font-medium bg-primary text-white rounded-md hover:bg-primary/90 transition-colors">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: EDIT                                -->
+<!-- ========================================== -->
+<div id="modal-edit" class="hidden fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-200">
+    <div class="px-5 py-4 border-b border-border flex justify-between items-center">
+      <h3 class="text-lg font-bold text-primary">Edit Halte</h3>
+      <button type="button" onclick="closeModal('modal-edit')" class="text-gray-400 hover:text-primary transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <form id="form-edit">
+      <div class="p-5 flex flex-col gap-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">ID Halte</label>
+          <input type="text" name="edit_id" disabled class="w-full px-3 py-2 text-sm border border-border bg-gray-100 text-gray-500 rounded-md cursor-not-allowed">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Nama Halte</label>
+          <input type="text" name="edit_name" required class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Alamat Lengkap</label>
+          <textarea rows="3" name="edit_address" required class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors resize-none"></textarea>
+        </div>
+      </div>
+      <div class="px-5 py-4 bg-gray-50 border-t border-border flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-edit')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary transition-colors">Batal</button>
+        <button type="submit" class="px-4 py-2 text-sm font-medium bg-primary text-white rounded-md hover:bg-primary/90 transition-colors">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: HAPUS                               -->
+<!-- ========================================== -->
+<div id="modal-hapus" class="hidden fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-sm overflow-hidden transform scale-95 transition-transform duration-200">
+    <div class="p-5 flex flex-col items-center text-center">
+      <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center text-red-500 mb-4">
+        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+      </div>
+      <h3 class="text-lg font-bold text-primary mb-1">Hapus Halte?</h3>
+      <p class="text-sm text-gray-500">Anda yakin ingin menghapus <strong id="delete-target-name" class="text-gray-800">-</strong>? Tindakan ini tidak dapat dibatalkan.</p>
+    </div>
+    <div class="px-5 py-4 bg-gray-50 border-t border-border flex justify-center gap-2">
+      <button type="button" onclick="closeModal('modal-hapus')" class="px-4 py-2 text-sm font-medium text-gray-600 border border-border bg-white rounded-md hover:bg-gray-50 transition-colors w-full">Batal</button>
+      <button type="button" id="btn-confirm-delete" class="px-4 py-2 text-sm font-medium bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors w-full">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Wadah Tooltip Global (Tersembunyi by default) -->
+<div id="custom-tooltip" class="fixed z-[9999] pointer-events-none opacity-0 transition-opacity duration-150 ease-in-out bg-gray-900 text-white text-[10px] font-medium px-2 py-1 rounded-sm shadow-md whitespace-nowrap transform -translate-x-1/2 -translate-y-full">
+  <span id="tooltip-text"></span>
+  <!-- Panah kecil ke bawah -->
+  <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
+</div>
+
+<!-- ========================================== -->
+<!-- SCRIPT LOGIC                               -->
+<!-- ========================================== -->
+<script>
+  // ==========================================
+  // STATE GLOBAL
+  // ==========================================
+  let allShelters = [];
+  let originalEditData = {
+    name: '',
+    address: ''
+  }
+
+  // ==========================================
+  // FUNGSI MODAL (Didefinisikan global agar bisa dipanggil dari onclick di HTML)
+  // ==========================================
+  window.openModal = function(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    const content = modal.querySelector('div');
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+      modal.classList.remove('opacity-0');
+      content.classList.remove('scale-95');
+      content.classList.add('scale-100');
+    }, 10);
+  };
+
+  window.closeModal = function(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    const content = modal.querySelector('div');
+    modal.classList.add('opacity-0');
+    content.classList.remove('scale-100');
+    content.classList.add('scale-95');
+    setTimeout(() => {
+      modal.classList.add('hidden');
+    }, 200);
+  };
+
+  // ==========================================
+  // FETCH & RENDER
+  // ==========================================
+  async function fetchShelters() {
+    const tbody = document.getElementById('table-body');
+    const loadingState = document.getElementById('loading-state');
+    const emptyState = document.getElementById('empty-state');
+
+    tbody.innerHTML = '';
+    loadingState.classList.remove('hidden');
+    emptyState.classList.add('hidden');
+
+    try {
+      const response = await fetch('/shelters/data');
+      const result = await response.json();
+
+      if (!result.success) throw new Error(result.message);
+
+      allShelters = result?.shelters;
+      renderTable(allShelters);
+
+    } catch (error) {
+      showNotification('error', 'Gagal Memuat Data', error.message || 'Terjadi kesalahan sistem.');
+      emptyState.classList.remove('hidden');
+    } finally {
+      loadingState.classList.add('hidden');
+    }
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById('table-body');
+    const emptyState = document.getElementById('empty-state');
+
+    tbody.innerHTML = '';
+
+    if (data.length === 0) {
+      emptyState.classList.remove('hidden');
+      return;
+    }
+
+    emptyState.classList.add('hidden');
+    const fragment = document.createDocumentFragment();
+    let index = 0;
+    data.forEach(shelter => {
+      const tr = document.createElement('tr');
+      tr.className = 'border-b border-border hover:bg-gray-50/50 transition-colors';
+
+      // Pastikan data valid dan escape string agar aman dari XSS sederhana
+      const id = shelter.id_halte || '-';
+      const nama = shelter.nama_halte || '-';
+      const alamat = shelter.alamat || '-';
+
+      tr.innerHTML = `
+        <td class="px-5 py-3 text-sm text-gray-500">${++index}</td>
+        <td class="px-5 py-3 text-sm font-medium text-primary">${nama}</td>
+        <td class="px-5 py-3 text-sm text-gray-600">${alamat}</td>
+        <td class="px-5 py-3 text-right">
+            <button data-action="edit" data-id="${id}" data-tooltip="Edit Halte" class="text-gray-400 hover:text-tertiary p-1.5 transition-colors">
+                <i class="fa-solid fa-pen-to-square pointer-events-none"></i>
+            </button>
+            <button data-action="delete" data-id="${id}" data-nama="${nama}" data-tooltip="Hapus Halte" class="text-gray-400 hover:text-red-500 p-1.5 transition-colors ml-1">
+                <i class="fa-solid fa-trash-can pointer-events-none"></i>
+            </button>
+        </td>
+      `;
+      fragment.appendChild(tr);
+    });
+
+    tbody.appendChild(fragment);
+  }
+
+  // ==========================================
+  // FILTER
+  // ==========================================
+  window.filterTable = function() {
+    const searchNama = document.getElementById('search-nama').value.toLowerCase();
+    const searchAlamat = document.getElementById('search-alamat').value.toLowerCase();
+
+    const filteredData = allShelters.filter(shelter => {
+      const matchNama = (shelter.nama_halte || '').toLowerCase().includes(searchNama);
+      const matchAlamat = (shelter.alamat || '').toLowerCase().includes(searchAlamat);
+      return matchNama && matchAlamat;
+    });
+
+    renderTable(filteredData);
+  };
+
+  // ==========================================
+  // LOGIKA EDIT & HAPUS
+  // ==========================================
+  function openEditModal(id) {
+    const shelter = allShelters.find(s => String(s.id_halte) === String(id));
+    if (!shelter) return;
+
+    const inputName = document.querySelector('#modal-edit input[name="edit_name"]');
+    const inputAddress = document.querySelector('#modal-edit textarea[name="edit_address"]');
+    const btnSubmit = document.querySelector('#form-edit button[type="submit"]');
+
+    document.querySelector('#modal-edit input[name="edit_id"]').value = shelter.id_halte;
+    inputName.value = shelter.nama_halte;
+    inputAddress.value = shelter.alamat;
+
+    // SIMPAN DATA ASLI UNTUK PEMBANDING
+    originalEditData.name = shelter.nama_halte;
+    originalEditData.address = shelter.alamat;
+
+    // Pastikan tombol disabled saat pertama kali dibuka
+    btnSubmit.disabled = true;
+    btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+
+    openModal('modal-edit');
+  }
+
+  function openDeleteModal(id, nama) {
+    document.getElementById('delete-target-name').textContent = nama;
+    document.getElementById('btn-confirm-delete').setAttribute('data-id', id);
+    openModal('modal-hapus');
+  }
+
+  // ==========================================
+  // INISIALISASI & EVENT LISTENER UTAMA
+  // ==========================================
+  document.addEventListener('DOMContentLoaded', () => {
+
+    // 1. Fetch Data Pertama Kali
+    fetchShelters();
+
+    // 2. Event Delegation untuk Tabel (Edit/Hapus)
+    document.getElementById('table-body').addEventListener('click', async function(e) {
+      const button = e.target.closest('button');
+      if (!button) return;
+
+      const action = button.getAttribute('data-action');
+      const id = button.getAttribute('data-id');
+      const nama = button.getAttribute('data-nama');
+
+      if (action === 'edit') {
+        openEditModal(id);
+      } else if (action === 'delete') {
+        // --- CONTOH PENGGUNAAN CONFIRM MODAL ---
+        const isConfirmed = await showConfirm(
+          'danger', // Tipe: danger, warning, information
+          'Hapus Halte?',
+          `Anda yakin ingin menghapus <strong class="text-gray-800">${nama}</strong>? Tindakan ini tidak dapat dibatalkan.`,
+          'yes_no_btn' // Tipe tombol: yes_no_btn, no_btn, yes_btn
+        );
+
+        // Jika user klik "Ya", jalankan proses hapus
+        if (isConfirmed) {
+          await deleteShelter(id);
+        }
+      }
+    });
+
+    async function deleteShelter(id) {
+      try {
+        const response = await fetch(`/shelters/${id}`, {
+          method: 'DELETE'
+        });
+
+        if (response.status === 401 || response.status === 403) {
+          window.location.href = '/dashboard'
+        }
+
+        const result = await response.json();
+
+        if (!result.success) throw new Error(result.message);
+
+        showNotification('success', 'Berhasil Dihapus', result.message || 'Data halte berhasil dihapus.');
+        fetchShelters(); // Refresh tabel
+
+      } catch (error) {
+        showNotification('error', 'Gagal Menghapus', error.message || 'Koneksi terputus.');
+      }
+    }
+
+    // 3. Submit Form Tambah (Create)
+    const formCreate = document.getElementById('form-create');
+    formCreate.addEventListener('submit', async (evt) => {
+      evt.preventDefault();
+      const submitBtn = formCreate.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+      submitBtn.disabled = true;
+
+      const formData = new FormData(formCreate);
+      const data = Object.fromEntries(formData.entries());
+
+      try {
+        const response = await fetch('/shelters/new', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (response.status === 401 || response.status === 403) {
+          window.location.href = '/dashboard'
+        }
+
+        const result = await response.json();
+        if (!result.success) throw new Error(result.message);
+
+        closeModal('modal-tambah');
+        formCreate.reset();
+        showNotification('success', 'Berhasil Menyimpan', result.message || 'Data halte berhasil ditambahkan.');
+
+        fetchShelters();
+
+      } catch (error) {
+        showNotification('error', 'Gagal Menyimpan', error.message || 'Koneksi terputus.');
+      } finally {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }
+    });
+
+    // 4. Submit Form Edit (Update)
+    const formEdit = document.getElementById('form-edit');
+    formEdit.addEventListener('submit', async (evt) => {
+      evt.preventDefault();
+
+      const id = document.querySelector('#modal-edit input[name="edit_id"]').value;
+      const namaBaru = document.querySelector('#modal-edit input[name="edit_name"]').value;
+
+      // Tampilkan konfirmasi sebelum memproses
+      const isConfirmed = await showConfirm(
+        'warning',
+        'Simpan Perubahan?',
+        `Anda akan mengubah data halte menjadi <strong class="text-gray-800 font-medium">${namaBaru}</strong>. <br> Pastikan data sudah benar.`,
+        'yes_no_btn'
+      );
+
+      // Jika user memilih Batal, hentikan proses
+      if (!isConfirmed) return;
+
+      // Jika lanjut, tampilkan loading pada tombol
+      const submitBtn = formEdit.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+      submitBtn.disabled = true;
+
+      const formData = new FormData(formEdit);
+      const data = Object.fromEntries(formData.entries());
+
+      try {
+        const response = await fetch(`/shelters/${id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (response.status === 401 || response.status === 403) {
+          window.location.href = '/dashboard'
+          return;
+        }
+
+        const result = await response.json();
+
+        if (!result.success) {
+          return showNotification('error', 'Gagal Memperbarui', result.message || 'Koneksi terputus.');
+        }
+
+        closeModal('modal-edit');
+        showNotification('success', 'Berhasil Memperbarui', result.message || 'Data halte berhasil diubah.');
+
+        fetchShelters();
+      } catch (error) {
+        showNotification('error', 'Gagal Memperbarui', error.message || 'Koneksi terputus.');
+      } finally {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }
+    });
+
+
+    // 5. Konfirmasi Hapus (Delete)
+    const btnConfirmDelete = document.getElementById('btn-confirm-delete');
+    btnConfirmDelete.addEventListener('click', async function() {
+      const id = this.getAttribute('data-id');
+      const originalText = this.innerHTML;
+      this.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menghapus...';
+      this.disabled = true;
+
+      try {
+        const response = await fetch(`/shelters/${id}`, {
+          method: 'DELETE'
+        });
+        const result = await response.json();
+
+        if (!result.success) throw new Error(result.message);
+
+        closeModal('modal-hapus');
+        showNotification('success', 'Berhasil Dihapus', result.message || 'Data halte berhasil dihapus.');
+
+        fetchShelters(); // Refresh tabel
+
+      } catch (error) {
+        showNotification('error', 'Gagal Menghapus', error.message || 'Koneksi terputus.');
+      } finally {
+        this.innerHTML = originalText;
+        this.disabled = false;
+      }
+    });
+
+    // 6. Validasi Form Edit (Cek Perubahan)
+    const inputEditName = document.querySelector('#modal-edit input[name="edit_name"]');
+    const inputEditAddress = document.querySelector('#modal-edit textarea[name="edit_address"]');
+    const btnSubmitEdit = document.querySelector('#form-edit button[type="submit"]');
+
+    function checkEditChanges() {
+      const currentName = inputEditName.value.trim();
+      const currentAddress = inputEditAddress.value.trim();
+
+      const isChanged = currentName !== originalEditData.name || currentAddress !== originalEditData.address;
+      const isEmpty = currentName === '' || currentAddress === '';
+
+      if (isChanged && !isEmpty) {
+        // Ada perubahan & tidak kosong -> Aktifkan tombol
+        btnSubmitEdit.disabled = false;
+        btnSubmitEdit.classList.remove('opacity-50', 'cursor-not-allowed');
+      } else {
+        // Tidak ada perubahan ATAU kosong -> Matikan tombol
+        btnSubmitEdit.disabled = true;
+        btnSubmitEdit.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    // Pasang listener pada input
+    inputEditName.addEventListener('input', checkEditChanges);
+    inputEditAddress.addEventListener('input', checkEditChanges);
+
+    // 7. Keyboard Shortcut: Ctrl + Enter untuk Buka Modal Tambah
+    document.addEventListener('keydown', function(e) {
+      // Cek apakah tombol Ctrl dan Enter ditekan bersamaan
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+
+        // Cegah aksi default browser
+        e.preventDefault();
+
+        // Cek apakah ada modal lain yang sedang terbuka
+        const modalEdit = document.getElementById('modal-edit');
+        const modalTambah = document.getElementById('modal-tambah');
+
+        // Jika modal edit sedang terbuka, jangan buka modal tambah
+        if (!modalEdit.classList.contains('hidden')) {
+          return;
+        }
+
+        // Jika modal tambah sudah terbuka, jangan buka lagi
+        if (!modalTambah.classList.contains('hidden')) {
+          return;
+        }
+
+        // Buka modal tambah
+        openModal('modal-tambah');
+
+        // Fokuskan kursor ke input pertama setelah animasi modal selesai
+        setTimeout(() => {
+          const firstInput = document.querySelector('#modal-tambah input[name="shelter_name"]');
+          if (firstInput) firstInput.focus();
+        }, 250);
+      }
+    });
+
+    // 8. Handle Form Import Excel
+    const formImport = document.getElementById('form-import');
+    if (formImport) {
+      formImport.addEventListener('submit', async (evt) => {
+        evt.preventDefault();
+        const submitBtn = formImport.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+        submitBtn.disabled = true;
+
+        // Gunakan FormData karena kita mengirim file biner
+        const formData = new FormData(formImport);
+
+        try {
+          const response = await fetch('/shelters/import-excel', {
+            method: 'POST',
+            body: formData // JANGAN set 'Content-Type': 'application/json'!
+          });
+
+          const result = await response.json();
+
+          if (!result.success) {
+            throw new Error(result.message);
+          }
+
+          // Tampilkan ringkasan
+          const summary = result.summary;
+
+          closeModal('modal-import');
+          formImport.reset();
+
+          if (summary.failed > 0) {
+            // Jika ada yang gagal, tampilkan warning
+            showNotification(
+              'warning',
+              'Import Selesai',
+              `${summary.success} data berhasil, ${summary.failed} gagal.`,
+              null,
+              `${summary.errors}`
+            );
+            // Tampilkan detail error di console untuk debugging
+            console.warn('Detail error:', summary.errors);
+          } else {
+            showNotification(
+              'success',
+              'Import Berhasil',
+              `${summary.success} data halte berhasil ditambahkan.`
+            );
+          }
+
+          fetchShelters(); // Refresh tabel
+
+        } catch (error) {
+          showNotification('error', 'Gagal Import', error.message || 'Koneksi terputus.');
+        } finally {
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+        }
+      });
+    }
+
+  });
+
+
+  // ==========================================
+  // LOGIKA CUSTOM TOOLTIP
+  // ==========================================
+  document.addEventListener('DOMContentLoaded', () => {
+    const tooltip = document.getElementById('custom-tooltip');
+    const tooltipText = document.getElementById('tooltip-text');
+    let tooltipTimeout;
+
+    // Fungsi untuk menampilkan tooltip
+    function showTooltip(e) {
+      const target = e.target.closest('[data-tooltip]');
+      if (!target) return;
+
+      // Ambil teks dari atribut data-tooltip
+      const text = target.getAttribute('data-tooltip');
+      if (!text) return;
+
+      // Delay 400ms agar tidak muncul saat cursor cuma lewat
+      tooltipTimeout = setTimeout(() => {
+        tooltipText.textContent = text;
+
+        // Hitung posisi tombol
+        const rect = target.getBoundingClientRect();
+
+        // Posisikan tooltip tepat di atas tengah tombol, dengan jarak 6px
+        // -translate-y-full dan -translate-x-1/2 di CSS akan mengurus perataan
+        tooltip.style.left = `${rect.left + (rect.width / 2)}px`;
+        tooltip.style.top = `${rect.top - 6}px`;
+
+        // Tampilkan
+        tooltip.classList.remove('opacity-0');
+        tooltip.classList.add('opacity-100');
+      }, 400); // 400 milidetik delay
+    }
+
+    // Fungsi untuk menyembunyikan tooltip
+    function hideTooltip() {
+      clearTimeout(tooltipTimeout);
+      tooltip.classList.remove('opacity-100');
+      tooltip.classList.add('opacity-0');
+    }
+
+    // Event Listener (Mouse Enter & Leave)
+    document.body.addEventListener('mouseover', showTooltip);
+    document.body.addEventListener('mouseout', hideTooltip);
+
+    // Sembunyikan tooltip saat scroll (agar tidak "melayang" aneh)
+    window.addEventListener('scroll', hideTooltip);
+  });
+</script>

@@ -1,0 +1,646 @@
+<!-- Halaman Master Armada -->
+<div class="p-6 md:p-8 max-w-7xl mx-auto h-full flex flex-col">
+
+  <!-- Header Halaman & Tombol Aksi -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-primary">Master Armada</h1>
+      <p class="text-sm text-gray-500 mt-1">Kelola data armada bus Trans Padang.</p>
+    </div>
+    <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+      <button onclick="openModal('modal-import')" class="inline-flex items-center justify-center gap-2 border border-border text-gray-700 hover:bg-gray-50 text-sm font-medium px-4 py-2 rounded-md transition-colors w-full sm:w-auto">
+        <i class="fa-solid fa-file-import text-gray-500"></i>
+        Import Excel
+      </button>
+      <button onclick="openModal('modal-tambah')" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white text-sm font-medium px-4 py-2 rounded-md transition-colors w-full sm:w-auto">
+        <i class="fa-solid fa-plus"></i>
+        Tambah Armada
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter & Search Bar -->
+  <div class="bg-white border border-border rounded-lg p-4 mb-4 shadow-sm flex flex-col md:flex-row gap-3">
+    <div class="flex-1 relative">
+      <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+      <input type="text" id="search-kode" onkeyup="filterTable()" placeholder="Cari kode armada..." class="w-full pl-9 pr-4 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-tertiary focus:border-tertiary transition-colors">
+    </div>
+    <div class="flex-1 relative">
+      <i class="fa-solid fa-id-card absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+      <input type="text" id="search-polisi" onkeyup="filterTable()" placeholder="Cari nomor polisi..." class="w-full pl-9 pr-4 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-tertiary focus:border-tertiary transition-colors">
+    </div>
+  </div>
+
+  <!-- Tabel Data Armada -->
+  <div class="bg-white border border-border rounded-lg overflow-hidden flex-1 flex flex-col">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left" id="table-armada">
+        <thead>
+          <tr class="border-b border-border bg-gray-50">
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide w-24">Kode</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide">Nomor Polisi</th>
+            <!-- UBAH BAGIAN KAPASITAS -->
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide text-center">Kap. Duduk</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide text-center">Kap. Berdiri</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide text-center">Tahun</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide text-right w-32">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <!-- Data akan dirender oleh JavaScript -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="hidden flex-1 flex flex-col items-center justify-center py-12">
+      <div class="w-8 h-8 border-4 border-gray-200 border-t-primary rounded-full animate-spin mb-3"></div>
+      <p class="text-sm text-gray-500">Memuat data...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden flex-1 flex flex-col items-center justify-center py-12 text-gray-400">
+      <i class="fa-solid fa-bus text-4xl mb-3 text-gray-300"></i>
+      <p class="text-sm">Data armada tidak ditemukan.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: TAMBAH                              -->
+<!-- ========================================== -->
+<div id="modal-tambah" class="hidden fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-200">
+    <div class="px-5 py-4 border-b border-border flex justify-between items-center">
+      <h3 class="text-lg font-bold text-primary">Tambah Armada Baru</h3>
+      <button type="button" onclick="closeModal('modal-tambah')" class="text-gray-400 hover:text-primary transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <form id="form-create">
+      <div class="p-5 flex flex-col gap-4">
+
+        <!-- TAMBAHKAN FIELD INI -->
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Kode Armada</label>
+          <input type="text" name="bus_code" required placeholder="Contoh: 01" class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors font-mono">
+          <!-- <p class="text-[10px] text-gray-400 mt-1">Gunakan format unik, misal: ARM-001.</p> -->
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Nomor Polisi</label>
+          <input type="text" name="police_number" required placeholder="Contoh: BA 7021 TP" class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Kapasitas Duduk</label>
+            <input type="number" name="seat_capacities" required min="1" placeholder="40" class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Kapasitas Berdiri</label>
+            <input type="number" name="stand_capacities" required min="0" placeholder="20" class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Tahun Rilis</label>
+          <input type="number" name="released_in" required min="1990" max="2100" placeholder="2023" class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors">
+        </div>
+      </div>
+      <div class="px-5 py-4 bg-gray-50 border-t border-border flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-tambah')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary transition-colors">Batal</button>
+        <button type="submit" class="px-4 py-2 text-sm font-medium bg-primary text-white rounded-md hover:bg-primary/90 transition-colors">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: EDIT                                -->
+<!-- ========================================== -->
+<div id="modal-edit" class="hidden fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-200">
+    <div class="px-5 py-4 border-b border-border flex justify-between items-center">
+      <h3 class="text-lg font-bold text-primary">Edit Armada</h3>
+      <button type="button" onclick="closeModal('modal-edit')" class="text-gray-400 hover:text-primary transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <form id="form-edit">
+      <div class="p-5 flex flex-col gap-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Kode Armada</label>
+          <input type="text" name="edit_kode" disabled class="w-full px-3 py-2 text-sm border border-border bg-gray-100 text-gray-500 rounded-md cursor-not-allowed">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Nomor Polisi</label>
+          <input type="text" name="edit_polisi" required class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Kapasitas Duduk</label>
+            <input type="number" name="edit_kapasitas_duduk" required min="1" class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Kapasitas Berdiri</label>
+            <input type="number" name="edit_kapasitas_berdiri" required min="0" class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Tahun Rilis</label>
+          <input type="number" name="edit_tahun" required min="1990" max="2100" class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors">
+        </div>
+      </div>
+      <div class="px-5 py-4 bg-gray-50 border-t border-border flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-edit')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary transition-colors">Batal</button>
+        <button type="submit" class="px-4 py-2 text-sm font-medium bg-primary text-white rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: IMPORT EXCEL                        -->
+<!-- ========================================== -->
+<div id="modal-import" class="hidden fixed inset-0 bg-black/40 z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity duration-150">
+  <div class="bg-white shadow-xl w-full max-w-md border border-border rounded-sm transform translate-y-2 transition-transform duration-150">
+    <div class="px-5 py-3.5 border-b border-border flex justify-between items-center">
+      <h3 class="text-sm font-bold text-primary">Import Data Armada</h3>
+      <button onclick="closeModal('modal-import')" class="text-gray-400 hover:text-primary transition-colors">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+    <form id="form-import">
+      <div class="p-5 flex flex-col gap-4">
+        <div class="border border-border rounded-sm p-3 bg-gray-50/50">
+          <p class="text-[10px] font-mono text-gray-500 uppercase tracking-wider mb-2">Format Kolom Wajib</p>
+          <div class="flex flex-wrap gap-2 text-xs font-mono text-gray-700">
+            <span class="bg-white border border-border px-2 py-0.5 rounded-sm">Nomor Polisi</span>
+            <span class="bg-white border border-border px-2 py-0.5 rounded-sm">Kapasitas Duduk</span>
+            <span class="bg-white border border-border px-2 py-0.5 rounded-sm">Kapasitas Berdiri</span>
+            <span class="bg-white border border-border px-2 py-0.5 rounded-sm">Tahun Rilis</span>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-gray-600 mb-1">File (.xlsx / .xls)</label>
+          <input type="file" name="excel_file" accept=".xlsx, .xls" required class="block w-full text-xs text-gray-500 
+                                  file:mr-3 file:py-1.5 file:px-3 
+                                  file:rounded-sm file:border file:border-border 
+                                  file:text-xs file:font-medium 
+                                  file:bg-white file:text-gray-700 
+                                  hover:file:bg-gray-50 file:cursor-pointer">
+        </div>
+        <p id="import-error" class="hidden text-[11px] text-red-600 font-mono"></p>
+      </div>
+      <div class="px-5 py-3 bg-gray-50/50 border-t border-border flex justify-end items-center gap-3">
+        <button type="button" onclick="closeModal('modal-import')" class="px-3 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-800 transition-colors">
+          Batal
+        </button>
+        <button type="submit" class="px-3 py-1.5 text-xs font-medium bg-primary text-white rounded-sm hover:bg-primary/90 transition-colors">
+          Upload & Import
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Wadah Tooltip Global -->
+<div id="custom-tooltip" class="fixed z-[9999] pointer-events-none opacity-0 transition-opacity duration-150 ease-in-out bg-gray-900 text-white text-[10px] font-medium px-2 py-1 rounded-sm shadow-md whitespace-nowrap transform -translate-x-1/2 -translate-y-full">
+  <span id="tooltip-text"></span>
+  <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
+</div>
+
+<script>
+  // ==========================================
+  // STATE GLOBAL
+  // ==========================================
+  let allArmada = [];
+  let originalEditData = {
+    polisi: '',
+    kapasitas: '',
+    tahun: ''
+  };
+
+  // ==========================================
+  // FUNGSI MODAL
+  // ==========================================
+  window.openModal = function(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    const content = modal.querySelector('div');
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+      modal.classList.remove('opacity-0');
+      content.classList.remove('scale-95', 'translate-y-2');
+      content.classList.add('scale-100', 'translate-y-0');
+    }, 10);
+  };
+
+  window.closeModal = function(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    const content = modal.querySelector('div');
+    modal.classList.add('opacity-0');
+    content.classList.remove('scale-100', 'translate-y-0');
+    content.classList.add('scale-95', 'translate-y-2');
+    setTimeout(() => {
+      modal.classList.add('hidden');
+    }, 200);
+  };
+
+  // ==========================================
+  // FETCH & RENDER
+  // ==========================================
+  async function fetchArmada() {
+    const tbody = document.getElementById('table-body');
+    const loadingState = document.getElementById('loading-state');
+    const emptyState = document.getElementById('empty-state');
+
+    tbody.innerHTML = '';
+    loadingState.classList.remove('hidden');
+    emptyState.classList.add('hidden');
+
+    try {
+      const response = await fetch('/buses/data');
+      const result = await response.json();
+
+      if (!result.success) throw new Error(result.message);
+
+      allArmada = result.data;
+      renderTable(allArmada);
+
+    } catch (error) {
+      showNotification('error', 'Gagal Memuat Data', error.message || 'Terjadi kesalahan sistem.');
+      emptyState.classList.remove('hidden');
+    } finally {
+      loadingState.classList.add('hidden');
+    }
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById('table-body');
+    const emptyState = document.getElementById('empty-state');
+
+    tbody.innerHTML = '';
+
+    if (data.length === 0) {
+      emptyState.classList.remove('hidden');
+      return;
+    }
+
+    emptyState.classList.add('hidden');
+    const fragment = document.createDocumentFragment();
+
+    data.forEach(armada => {
+      const tr = document.createElement('tr');
+      tr.className = 'border-b border-border hover:bg-gray-50/50 transition-colors';
+
+      const kode = armada.kode_armada || '-';
+      const polisi = armada.nomor_polisi || '-';
+      const kapDuduk = armada.kapasitas_duduk ?? 0;
+      const kapBerdiri = armada.kapasitas_berdiri ?? 0;
+      const tahun = armada.tahun_rilis || '-';
+
+      tr.innerHTML = `
+    <td class="px-5 py-3 text-sm text-gray-500 font-mono">${kode}</td>
+    <td class="px-5 py-3 text-sm font-medium text-primary">${polisi}</td>
+    <td class="px-5 py-3 text-sm text-gray-600 text-center">${kapDuduk}</td>
+    <td class="px-5 py-3 text-sm text-gray-600 text-center">${kapBerdiri}</td>
+    <td class="px-5 py-3 text-sm text-gray-600 text-center">${tahun}</td>
+    <td class="px-5 py-3 text-right">
+        <button data-action="edit" data-id="${kode}" data-tooltip="Edit Armada" class="text-gray-400 hover:text-tertiary p-1.5 transition-colors">
+            <i class="fa-solid fa-pen-to-square pointer-events-none"></i>
+        </button>
+        <button data-action="delete" data-id="${kode}" data-nama="${polisi}" data-tooltip="Hapus Armada" class="text-gray-400 hover:text-red-500 p-1.5 transition-colors ml-1">
+            <i class="fa-solid fa-trash-can pointer-events-none"></i>
+        </button>
+    </td>
+  `;
+      fragment.appendChild(tr);
+    });
+
+    tbody.appendChild(fragment);
+  }
+
+  // ==========================================
+  // FILTER
+  // ==========================================
+  window.filterTable = function() {
+    const searchKode = document.getElementById('search-kode').value.toLowerCase();
+    const searchPolisi = document.getElementById('search-polisi').value.toLowerCase();
+
+    const filteredData = allArmada.filter(armada => {
+      const matchKode = (armada.kode_armada || '').toLowerCase().includes(searchKode);
+      const matchPolisi = (armada.nomor_polisi || '').toLowerCase().includes(searchPolisi);
+      return matchKode && matchPolisi;
+    });
+
+    renderTable(filteredData);
+  };
+
+  // ==========================================
+  // LOGIKA EDIT
+  // ==========================================
+  function openEditModal(kode) {
+    const armada = allArmada.find(a => String(a.kode_armada) === String(kode));
+    if (!armada) return;
+
+    // 1. Isi field (sesuaikan dengan nama input yang baru)
+    document.querySelector('#modal-edit input[name="edit_kode"]').value = armada.kode_armada;
+    document.querySelector('#modal-edit input[name="edit_polisi"]').value = armada.nomor_polisi;
+    document.querySelector('#modal-edit input[name="edit_kapasitas_duduk"]').value = armada.kapasitas_duduk;
+    document.querySelector('#modal-edit input[name="edit_kapasitas_berdiri"]').value = armada.kapasitas_berdiri;
+    document.querySelector('#modal-edit input[name="edit_tahun"]').value = armada.tahun_rilis;
+
+    // 2. Simpan data asli untuk validasi (sesuaikan struktur objek)
+    originalEditData.polisi = armada.nomor_polisi;
+    originalEditData.kapasitas_duduk = String(armada.kapasitas_duduk);
+    originalEditData.kapasitas_berdiri = String(armada.kapasitas_berdiri);
+    originalEditData.tahun = String(armada.tahun_rilis);
+
+    // 3. Reset state tombol submit
+    const btnSubmit = document.querySelector('#form-edit button[type="submit"]');
+    btnSubmit.disabled = true;
+    btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+
+    openModal('modal-edit');
+  }
+
+  // ==========================================
+  // INISIALISASI & EVENT LISTENER UTAMA
+  // ==========================================
+  document.addEventListener('DOMContentLoaded', () => {
+
+    fetchArmada();
+
+    // 1. Event Delegation Tabel
+    document.getElementById('table-body').addEventListener('click', async function(e) {
+      const button = e.target.closest('button');
+      if (!button) return;
+
+      const action = button.getAttribute('data-action');
+      const id = button.getAttribute('data-id');
+      const nama = button.getAttribute('data-nama');
+
+      if (action === 'edit') {
+        openEditModal(id);
+      } else if (action === 'delete') {
+        const isConfirmed = await showConfirm(
+          'danger',
+          'Hapus Armada?',
+          `Anda yakin ingin menghapus armada <strong class="text-gray-800 font-medium">${nama}</strong>? Tindakan ini tidak dapat dibatalkan.`,
+          'yes_no_btn'
+        );
+        if (isConfirmed) await deleteArmada(id);
+      }
+    });
+
+    async function deleteArmada(kode) {
+      try {
+        const response = await fetch(`/armada/${kode}`, {
+          method: 'DELETE'
+        });
+        const result = await response.json();
+        if (!result.success) throw new Error(result.message);
+        showNotification('success', 'Berhasil Dihapus', result.message || 'Data armada berhasil dihapus.');
+        fetchArmada();
+      } catch (error) {
+        showNotification('error', 'Gagal Menghapus', error.message || 'Koneksi terputus.');
+      }
+    }
+
+    // 2. Form Tambah
+    const formCreate = document.getElementById('form-create');
+    formCreate.addEventListener('submit', async (evt) => {
+      evt.preventDefault();
+      const submitBtn = formCreate.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+      submitBtn.disabled = true;
+
+      const formData = new FormData(formCreate);
+      const data = Object.fromEntries(formData.entries());
+
+      try {
+        const response = await fetch('/buses/new', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        if (!result.success) throw new Error(result.message);
+
+        closeModal('modal-tambah');
+        formCreate.reset();
+        showNotification('success', 'Berhasil Menyimpan', result.message || 'Data armada berhasil ditambahkan.');
+        fetchArmada();
+      } catch (error) {
+        showNotification('error', 'Gagal Menyimpan', error.message || 'Koneksi terputus.');
+      } finally {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }
+    });
+
+    // 3. Validasi & Submit Form Edit
+    // ==========================================
+    // VALIDASI & SUBMIT FORM EDIT
+    // ==========================================
+    const inputEditPolisi = document.querySelector('#modal-edit input[name="edit_polisi"]');
+    const inputEditKapDuduk = document.querySelector('#modal-edit input[name="edit_kapasitas_duduk"]');
+    const inputEditKapBerdiri = document.querySelector('#modal-edit input[name="edit_kapasitas_berdiri"]');
+    const inputEditTahun = document.querySelector('#modal-edit input[name="edit_tahun"]');
+    const btnSubmitEdit = document.querySelector('#form-edit button[type="submit"]');
+
+    function checkEditChanges() {
+      const currentPolisi = inputEditPolisi.value.trim();
+      const currentKapDuduk = inputEditKapDuduk.value.trim();
+      const currentKapBerdiri = inputEditKapBerdiri.value.trim();
+      const currentTahun = inputEditTahun.value.trim();
+
+      // Bandingkan dengan data asli (originalEditData dari openEditModal)
+      const isChanged =
+        currentPolisi !== originalEditData.polisi ||
+        currentKapDuduk !== originalEditData.kapasitas_duduk ||
+        currentKapBerdiri !== originalEditData.kapasitas_berdiri ||
+        currentTahun !== originalEditData.tahun;
+
+      // Cek apakah ada field yang kosong
+      const isEmpty =
+        currentPolisi === '' ||
+        currentKapDuduk === '' ||
+        currentKapBerdiri === '' ||
+        currentTahun === '';
+
+      // Aktifkan tombol hanya jika ada perubahan DAN tidak ada field kosong
+      if (isChanged && !isEmpty) {
+        btnSubmitEdit.disabled = false;
+        btnSubmitEdit.classList.remove('opacity-50', 'cursor-not-allowed');
+      } else {
+        btnSubmitEdit.disabled = true;
+        btnSubmitEdit.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    // Pasang listener ke SEMUA input yang bisa berubah
+    inputEditPolisi.addEventListener('input', checkEditChanges);
+    inputEditKapDuduk.addEventListener('input', checkEditChanges);
+    inputEditKapBerdiri.addEventListener('input', checkEditChanges);
+    inputEditTahun.addEventListener('input', checkEditChanges);
+
+    // Submit Handler
+    const formEdit = document.getElementById('form-edit');
+    formEdit.addEventListener('submit', async (evt) => {
+      evt.preventDefault();
+
+      const kode = document.querySelector('#modal-edit input[name="edit_kode"]').value;
+      const polisiBaru = inputEditPolisi.value;
+
+      const isConfirmed = await showConfirm(
+        'warning',
+        'Simpan Perubahan?',
+        `Anda akan mengubah data armada <strong class="text-gray-800 font-medium">${polisiBaru}</strong>. Pastikan data sudah benar.`,
+        'yes_no_btn'
+      );
+      if (!isConfirmed) return;
+
+      const originalText = btnSubmitEdit.innerHTML;
+      btnSubmitEdit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+      btnSubmitEdit.disabled = true;
+
+      const formData = new FormData(formEdit);
+      const data = Object.fromEntries(formData.entries());
+
+      try {
+        // PERBAIKAN: Sertakan kode armada di URL
+        const response = await fetch(`/buses/${kode}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        if (!result.success) throw new Error(result.message);
+
+        closeModal('modal-edit');
+        showNotification('success', 'Berhasil Memperbarui', result.message || 'Data armada berhasil diubah.');
+        fetchArmada();
+      } catch (error) {
+        showNotification('error', 'Gagal Memperbarui', error.message || 'Koneksi terputus.');
+      } finally {
+        btnSubmitEdit.innerHTML = originalText;
+        checkEditChanges(); // Reset state tombol sesuai data saat ini
+      }
+    });
+
+    // 4. Form Import
+    const formImport = document.getElementById('form-import');
+    if (formImport) {
+      formImport.addEventListener('submit', async (evt) => {
+        evt.preventDefault();
+        const submitBtn = formImport.querySelector('button[type="submit"]');
+        const errorEl = document.getElementById('import-error');
+        const originalText = submitBtn.innerHTML;
+
+        errorEl.classList.add('hidden');
+        errorEl.textContent = '';
+
+        const fileInput = formImport.querySelector('input[name="excel_file"]');
+        if (!fileInput.files.length) {
+          errorEl.textContent = '> ERROR: Pilih file terlebih dahulu.';
+          errorEl.classList.remove('hidden');
+          return;
+        }
+
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+        submitBtn.disabled = true;
+
+        const formData = new FormData(formImport);
+
+        try {
+          const response = await fetch('/armada/import', {
+            method: 'POST',
+            body: formData
+          });
+          const result = await response.json();
+
+          if (!result.success) {
+            errorEl.textContent = `> ERROR: ${result.message}`;
+            errorEl.classList.remove('hidden');
+            return;
+          }
+
+          const summary = result.summary;
+          closeModal('modal-import');
+          formImport.reset();
+
+          if (summary.failed > 0) {
+            showNotification(
+              'warning',
+              'Import Selesai dengan Catatan',
+              `${summary.success} berhasil, ${summary.failed} gagal.`,
+              null,
+              summary.errors
+            );
+            console.warn('Import failures:', summary.errors);
+          } else {
+            showNotification('success', 'Import Berhasil', `${summary.success} data armada ditambahkan.`);
+          }
+          fetchArmada();
+        } catch (error) {
+          errorEl.textContent = `> SYSTEM ERROR: ${error.message || 'Koneksi terputus.'}`;
+          errorEl.classList.remove('hidden');
+        } finally {
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+        }
+      });
+    }
+
+    // 5. Keyboard Shortcut Ctrl+Enter
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        const modalEdit = document.getElementById('modal-edit');
+        const modalTambah = document.getElementById('modal-tambah');
+        if (!modalEdit.classList.contains('hidden') || !modalTambah.classList.contains('hidden')) return;
+        openModal('modal-tambah');
+        setTimeout(() => {
+          const firstInput = document.querySelector('#modal-tambah input[name="nomor_polisi"]');
+          if (firstInput) firstInput.focus();
+        }, 250);
+      }
+    });
+
+    // 6. Custom Tooltip
+    const tooltip = document.getElementById('custom-tooltip');
+    const tooltipText = document.getElementById('tooltip-text');
+    let tooltipTimeout;
+
+    function showTooltip(e) {
+      const target = e.target.closest('[data-tooltip]');
+      if (!target) return;
+      const text = target.getAttribute('data-tooltip');
+      if (!text) return;
+      tooltipTimeout = setTimeout(() => {
+        tooltipText.textContent = text;
+        const rect = target.getBoundingClientRect();
+        tooltip.style.left = `${rect.left + (rect.width / 2)}px`;
+        tooltip.style.top = `${rect.top - 6}px`;
+        tooltip.classList.remove('opacity-0');
+        tooltip.classList.add('opacity-100');
+      }, 400);
+    }
+
+    function hideTooltip() {
+      clearTimeout(tooltipTimeout);
+      tooltip.classList.remove('opacity-100');
+      tooltip.classList.add('opacity-0');
+    }
+
+    document.body.addEventListener('mouseover', showTooltip);
+    document.body.addEventListener('mouseout', hideTooltip);
+    window.addEventListener('scroll', hideTooltip);
+
+  });
+</script>

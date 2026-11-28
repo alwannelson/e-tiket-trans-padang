@@ -1,0 +1,48 @@
+/* 
+ * Custom Animations untuk NotificationService
+ * Menggunakan cubic-bezier untuk efek "spring" (memantul halus)
+ */
+
+.notification-toast {
+  /* State Awal: Tersembunyi di atas layar */
+  transform: translateY(-30px);
+  opacity: 0;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Efek Spring */
+}
+
+.notification-toast.show {
+  /* State Muncul */
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.notification-toast.hide {
+  /* State Hilang */
+  transform: translateY(-20px) scale(0.95);
+  opacity: 0;
+}
+
+/* Animasi Progress Bar agar berjalan linear */
+.notification-progress {
+  transition:
+    width 0.01s linear,
+    opacity 0.3s ease;
+}
+
+/* Scrollbar tipis untuk detail notifikasi */
+.notification-detail ::-webkit-scrollbar {
+  width: 4px;
+}
+
+.notification-detail ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.notification-detail ::-webkit-scrollbar-thumb {
+  background: #cbd5e1; /* Abu-abu terang */
+  border-radius: 4px;
+}
+
+.notification-detail ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

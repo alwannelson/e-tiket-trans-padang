@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trans Padang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+
+  <link rel="stylesheet" href="/services/NotificationService.css">
+  <script src="/services/NotificationService.js"></script>
+
+  <link rel="stylesheet" href="/services/ModalConfirm.css">
+  <script src="/services/ModalConfirm.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Roboto', 'sans-serif']
+          },
+          colors: {
+            primary: '#0d3066', // Navy Pekat (Untuk Navigasi & Teks Utama)
+            secondary: '#F8FAFC', // Putih Smooth (Untuk Background Utama)
+            tertiary: '#47d0f3', // Navy Muda/Terang (Aksen)
+            support: '#000000', // Hitam
+            border: '#E2E8F0', // Abu-abu terang untuk border
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<!-- Background utama kembali ke putih smooth, teks utama hitam -->
+
+<body class="font-sans bg-secondary text-support h-screen overflow-hidden">
+
+  <!-- Wrapper Utama -->
+  <div id="app-wrapper" class="flex flex-row h-full w-full relative">
+
+    <!-- Navigasi -->
+    <%- include('BarNavigation') %>
+
+    <!-- Konten Utama -->
+    <!-- Saya tambahkan transition-all dan duration-300 agar blurnya halus -->
+    <main id="main-content" class="flex-1 h-full overflow-y-auto relative transition-all duration-300">
+      <%- body %>
+    </main>
+
+  </div>
+
+  <!-- Script Global: Handle Toggle Sidebar Mobile -->
+  <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar-menu');
+            const overlay = document.getElementById('sidebar-overlay');
+            const mainContent = document.getElementById('main-content');
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+            const closeSidebarBtn = document.getElementById('close-sidebar-btn');
+
+            function toggleSidebar() {
+                // Cek apakah sidebar saat ini dalam kondisi tertutup (-translate-x-full)
+                const isClosed = sidebar.classList.contains('-translate-x-full');
+                
+                if (isClosed) {
+                    // --- AKSI BUKA SIDEBAR ---
+                    sidebar.classList.remove('-translate-x-full');
+                    overlay.classList.remove('hidden');
+                    
+                    // Sembunyikan tombol hamburger
+                    hamburgerBtn.classList.add('hidden');
+
+                    // Delay sedikit agar transisi overlay dan blur sinkron
+                    setTimeout(() => {
+                        overlay.classList.remove('opacity-0');
+                        mainContent.classList.add('blur-content');
+                    }, 10);
+                    
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    // --- AKSI TUTUP SIDEBAR ---
+                    sidebar.classList.add('-translate-x-full');
+                    overlay.classList.add('opacity-0');
+                    mainContent.classList.remove('blur-content');
+                    
+                    // Munculkan kembali tombol hamburger
+                    hamburgerBtn.classList.remove('hidden');
+
+                    // Tunggu transisi selesai sebelum hidden
+                    setTimeout(() => {
+                        overlay.classList.add('hidden');
+                    }, 300);
+
+                    document.body.style.overflow = '';
+                }
+            }
+
+            if (hamburgerBtn) hamburgerBtn.addEventListener('click', toggleSidebar);
+            if (closeSidebarBtn) closeSidebarBtn.addEventListener('click', toggleSidebar);
+            if (overlay) overlay.addEventListener('click', toggleSidebar);
+        });
+    </script>
+</body>
+
+</html>
