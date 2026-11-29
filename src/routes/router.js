@@ -119,4 +119,11 @@ Router.put(
     controller.admin.busController.editBusById
 )
 
+Router.delete(
+    '/buses/:id',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.busController.deleteBusById
+)
+
 module.exports = Router
