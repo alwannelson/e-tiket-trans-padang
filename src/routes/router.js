@@ -6,12 +6,13 @@ const controller = {
         authController: require('../controllers/Auth/authController'),
     },
     user: {
-        homeController: require('../controllers/User/Home/index'),
+        homeController: require('../controllers/User/Home'),
     },
     admin: {
-        dashboardController: require('../controllers/Admin/Dashboard/index'),
+        dashboardController: require('../controllers/Admin/Dashboard'),
         shelterController: require('../controllers/Admin/Shelters'),
-        busController: require('../controllers/Admin/Buses')
+        busController: require('../controllers/Admin/Buses'),
+        corridorController: require('../controllers/Admin/Corridors')
     }
 }
 
@@ -125,5 +126,23 @@ Router.delete(
     middlewares.authMiddleware.roleCheckByAPI('admin'),
     controller.admin.busController.deleteBusById
 )
+
+Router.post(
+    '/buses/import-excel',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    middlewares.multerMiddleware.uploadExcel.single('excel_file'),
+    controller.admin.busController.createNewBusByImportExcel
+)
+
+// Corridor Routes ===================================>
+
+Router.get(
+    '/corridors',
+    middlewares.authMiddleware.tokenCheck,
+    middlewares.authMiddleware.roleCheck('admin'),
+    controller.admin.corridorController.getCorridorsPage
+)
+
 
 module.exports = Router

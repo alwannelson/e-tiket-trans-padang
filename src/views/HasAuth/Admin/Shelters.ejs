@@ -13,11 +13,11 @@
 
       <!-- Tombol Import (Secondary Style) -->
       <!-- Menggunakan border tipis agar tidak bersaing dengan tombol utama -->
-      
-        <button onclick="openModal('modal-import')" class="inline-flex items-center justify-center gap-2 bg-white border border-border text-gray-700 hover:bg-green-200 hover:text-black text-sm font-medium px-4 py-2 rounded-md transition-colors w-full sm:w-auto">
-          <i class="fa-solid fa-download text-black "></i>
-          Import Excel
-        </button>
+
+      <button onclick="openModal('modal-import')" class="inline-flex items-center justify-center gap-2 bg-white border border-border text-gray-700 hover:bg-gray-50 text-sm font-medium px-4 py-2 rounded-md transition-colors w-full sm:w-auto">
+        <i class="fa-solid fa-download text-gray-500"></i>
+        Import Excel
+      </button>
 
       <!-- Tombol Tambah (Primary Style) -->
       <button onclick="openModal('modal-tambah')" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white text-sm font-medium px-4 py-2 rounded-md transition-colors w-full sm:w-auto">
@@ -29,29 +29,65 @@
   </div>
 
 
-  <!-- MODAL IMPORT EXCEL -->
-  <div id="modal-import" class="hidden fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
-    <div class="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-200">
-      <div class="px-5 py-4 border-b border-border flex justify-between items-center">
-        <h3 class="text-lg font-bold text-primary">Import Data Halte</h3>
-        <button onclick="closeModal('modal-import')" class="text-gray-400 hover:text-primary transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
+  <!-- ========================================== -->
+  <!-- MODAL: IMPORT EXCEL                        -->
+  <!-- ========================================== -->
+  <div id="modal-import" class="hidden fixed inset-0 bg-black/40 z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity duration-150">
+    <div class="bg-white shadow-xl w-full max-w-md border border-border rounded-sm transform translate-y-2 transition-transform duration-150">
+
+      <!-- Header -->
+      <div class="px-5 py-3.5 border-b border-border flex justify-between items-center">
+        <div>
+          <h3 class="text-sm font-bold text-primary">Import Data Halte</h3>
+          <p class="text-[10px] text-gray-500 mt-0.5">Unggah file Excel untuk memudahkan Anda menambahkan data sekaligus.</p>
+        </div>
+        <button onclick="closeModal('modal-import')" class="text-gray-400 hover:text-primary transition-colors">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
       </div>
+
       <form id="form-import">
         <div class="p-5 flex flex-col gap-4">
-          <div class="bg-blue-50 border-l-4 border-l-blue-500 p-3 rounded-r-sm">
-            <p class="text-xs text-blue-800 leading-relaxed">
-              Pastikan file Excel memiliki header: <strong>Nama Halte</strong> dan <strong>Alamat</strong>.
-            </p>
+
+          <!-- Format Spec + Download Template -->
+          <div class="border border-border rounded-sm p-3 bg-gray-50/50">
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-[10px] font-mono text-gray-500 uppercase tracking-wider">Format Kolom Wajib</p>
+              <!-- TOMBOL DOWNLOAD TEMPLATE -->
+              <a href="/documents/Template_File_Excel_Insert_Shelters.xlsx" download class="inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:text-tertiary transition-colors">
+                <i class="fa-solid fa-download text-[9px]"></i>
+                <u>Download Template</u>
+              </a>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs font-mono text-gray-700">
+              <span class="bg-white border border-border px-2 py-0.5 rounded-sm">Nama Halte</span>
+              <span class="bg-white border border-border px-2 py-0.5 rounded-sm">Alamat</span>
+            </div>
           </div>
 
+          <!-- File Input -->
           <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">File Excel (.xlsx / .xls)</label>
-            <input type="file" name="excel_file" accept=".xlsx, .xls" required class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/90 file:cursor-pointer">
+            <label class="block text-[11px] font-medium text-gray-600 mb-1">File (.xlsx / .xls)</label>
+            <input type="file" name="excel_file" accept=".xlsx, .xls" required class="block w-full text-xs text-gray-500 
+                                  file:mr-3 file:py-1.5 file:px-3 
+                                  file:rounded-sm file:border file:border-border 
+                                  file:text-xs file:font-medium 
+                                  file:bg-white file:text-gray-700 
+                                  hover:file:bg-gray-50 file:cursor-pointer">
           </div>
+
+          <!-- Inline Error Area -->
+          <p id="import-error" class="hidden text-[11px] text-red-600 font-mono"></p>
         </div>
-        <div class="px-5 py-4 bg-gray-50 border-t border-border flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-import')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary transition-colors">Batal</button>
-          <button type="submit" class="px-4 py-2 text-sm font-medium bg-primary text-white rounded-md hover:bg-primary/90 transition-colors">Upload & Import</button>
+
+        <!-- Footer Actions -->
+        <div class="px-5 py-3 bg-gray-50/50 border-t border-border flex justify-end items-center gap-3">
+          <button type="button" onclick="closeModal('modal-import')" class="px-3 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-800 transition-colors">
+            Batal
+          </button>
+          <button type="submit" class="px-3 py-1.5 text-xs font-medium bg-primary text-white rounded-sm hover:bg-primary/90 transition-colors">
+            Upload & Import
+          </button>
         </div>
       </form>
     </div>
@@ -637,8 +673,6 @@
               null,
               `${summary.errors}`
             );
-            // Tampilkan detail error di console untuk debugging
-            console.warn('Detail error:', summary.errors);
           } else {
             showNotification(
               'success',

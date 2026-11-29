@@ -35,15 +35,15 @@
           <i
             class="fa-solid fa-chevron-right text-[10px] <%= currentPage === 'dashboard' ? 'text-white/80' : 'text-white/30 group-hover:text-white/80' %> transition-colors"></i>
         </a>
-        <a href="/admin/rute"
-          class="<%= currentPage === 'rute' ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white' %> flex items-center justify-between px-4 py-2.5 rounded-md transition-colors group">
+        <a href="/corridors"
+          class="<%= currentPage === 'corridors' ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white' %> flex items-center justify-between px-4 py-2.5 rounded-md transition-colors group">
           <div class="flex items-center gap-3">
             <i
-              class="fa-solid fa-route <%= currentPage === 'rute' ? 'text-tertiary' : '' %> w-5 text-center transition-colors"></i>
+              class="fa-solid fa-route <%= currentPage === 'corridors' ? 'text-tertiary' : '' %> w-5 text-center transition-colors"></i>
             <span>Koridor</span>
           </div>
           <i
-            class="fa-solid fa-chevron-right text-[10px] <%= currentPage === 'rute' ? 'text-white/80' : 'text-white/30 group-hover:text-white/80' %> transition-colors"></i>
+            class="fa-solid fa-chevron-right text-[10px] <%= currentPage === 'corridors' ? 'text-white/80' : 'text-white/30 group-hover:text-white/80' %> transition-colors"></i>
         </a>
         <a href="/shelters"
           class="<%= currentPage === 'shelters' ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white' %> flex items-center justify-between px-4 py-2.5 rounded-md transition-colors group">
@@ -56,14 +56,14 @@
             class="fa-solid fa-chevron-right text-[10px] <%= currentPage === 'shelters' ? 'text-white/80' : 'text-white/30 group-hover:text-white/80' %> transition-colors"></i>
         </a>
         <a href="/buses"
-          class="<%= currentPage === 'armada' ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white' %> flex items-center justify-between px-4 py-2.5 rounded-md transition-colors group">
+          class="<%= currentPage === 'buses' ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/5 hover:text-white' %> flex items-center justify-between px-4 py-2.5 rounded-md transition-colors group">
           <div class="flex items-center gap-3">
             <i
               class="fa-solid fa-bus <%= currentPage === 'buses' ? 'text-tertiary' : '' %> w-5 text-center transition-colors"></i>
             <span>Armada</span>
           </div>
           <i
-            class="fa-solid fa-chevron-right text-[10px] <%= currentPage === 'armada' ? 'text-white/80' : 'text-white/30 group-hover:text-white/80' %> transition-colors"></i>
+            class="fa-solid fa-chevron-right text-[10px] <%= currentPage === 'buses' ? 'text-white/80' : 'text-white/30 group-hover:text-white/80' %> transition-colors"></i>
         </a>
         <% const isLaporanActive=['laporan', 'laporan-rute' , 'laporan-armada' , 'laporan-transaksi'
           ].includes(currentPage); %>

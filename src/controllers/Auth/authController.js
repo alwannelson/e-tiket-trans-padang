@@ -226,7 +226,7 @@ exports.postLogin = async (req, res) => {
 
         res.cookie('token', token, {
             httpOnly: true,
-            maxAge: 3600000
+            maxAge: 12 * 60 * 60 * 1000
         })
 
         return res.redirect('/home')

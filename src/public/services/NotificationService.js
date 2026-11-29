@@ -55,7 +55,9 @@ function showNotification(type, title, message, errorCode = null, detailInfo = n
         <div class="notification-detail hidden mt-2">
             <!-- TAMBAHKAN max-h-32 overflow-y-auto DI SINI -->
             <div class="bg-gray-50 border border-gray-200 p-2.5 rounded-sm text-[11px] font-mono text-gray-600 break-words max-h-32 overflow-y-auto leading-relaxed">
-                ${detailInfo.split(',').map(item => item.trim()).join('<br>')}
+                ${Array.isArray(detailInfo)
+                ? detailInfo.map(item => String(item).trim()).join('<br>')
+                : String(detailInfo).split(',').map(item => item.trim()).join('<br>')}
             </div>
         </div>
     </div>
