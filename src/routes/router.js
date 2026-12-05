@@ -12,7 +12,10 @@ const controller = {
         dashboardController: require('../controllers/Admin/Dashboard'),
         shelterController: require('../controllers/Admin/Shelters'),
         busController: require('../controllers/Admin/Buses'),
-        corridorController: require('../controllers/Admin/Corridors')
+        corridorController: {
+            index: require('../controllers/Admin/Corridors'),
+            manage: require('../controllers/Admin/Corridors/manage')
+        }
     }
 }
 
@@ -141,8 +144,77 @@ Router.get(
     '/corridors',
     middlewares.authMiddleware.tokenCheck,
     middlewares.authMiddleware.roleCheck('admin'),
-    controller.admin.corridorController.getCorridorsPage
+    controller.admin.corridorController.index.getCorridorsPage
 )
 
+Router.get(
+    '/corridors/data',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.corridorController.index.getCorridorsData
+)
+
+Router.post(
+    '/corridors/new',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.corridorController.index.createNewCorridor
+)
+
+Router.get(
+    '/corridors/manage/:id',
+    middlewares.authMiddleware.tokenCheck,
+    middlewares.authMiddleware.roleCheck('admin'),
+    controller.admin.corridorController.manage.getManageCorridorPage
+)
+
+Router.get(
+    '/corridors/:id/details',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.corridorController.manage.getAllDataCorridor
+)
+
+// Router.post(
+//     '/corridors/assign-bus/:id',
+//     middlewares.authMiddleware.tokenCheckByAPI,
+//     middlewares.authMiddleware.roleCheckByAPI('admin'),
+//     controller.admin.corridorController.manage.assignBusForCorridor
+// )
+
+Router.post(
+    '/corridors/:id/shelters',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.corridorController.manage.createShelterChild
+)
+
+Router.post(
+    '/corridors/:id/buses',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.corridorController.manage.assignBusForCorridor
+)
+
+Router.delete(
+    '/corridors/:id/shelters/:relationId',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.corridorController.manage.deleteShelterChildById
+)
+
+Router.delete(
+    '/corridors/:id/buses/:detailId',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.corridorController.manage.deleteBusById
+)
+
+Router.post(
+    '/corridors/:id/buses/bulk',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.corridorController.manage.bulkInsertBus
+)
 
 module.exports = Router

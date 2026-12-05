@@ -1,0 +1,633 @@
+<!-- Manage Corridor Page -->
+<div class="p-6 md:p-8 max-w-7xl mx-auto flex flex-col h-full overflow-hidden">
+
+  <!-- Header: Info Koridor -->
+  <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-6">
+    <div>
+      <div class="flex items-center gap-3 mb-2">
+        <span class="px-2.5 py-1 bg-primary text-white text-xs font-bold rounded-sm font-mono tracking-wider">K<%= typeof rows !== 'undefined' ? rows.nomor_koridor : '-' %></span>
+        <h1 class="text-2xl font-bold text-primary"><%= typeof rows !== 'undefined' ? rows.label_koridor : 'Memuat...' %></h1>
+      </div>
+      <p class="text-sm text-gray-500">Kelola urutan halte dan armada yang beroperasi di jalur ini.</p>
+    </div>
+
+    <button onclick="confirmDeleteCorridor()" class="inline-flex items-center justify-center gap-2 text-sm font-medium text-red-600 hover:text-white border border-red-200 hover:bg-red-500 px-4 py-2 rounded-md transition-colors w-full md:w-auto">
+      <i class="fa-solid fa-trash-can"></i>
+      Hapus Koridor
+    </button>
+  </div>
+
+  <!-- Layout Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 flex-1 overflow-hidden">
+
+    <!-- KOLOM KIRI: Timeline Shelter -->
+    <div class="lg:col-span-2 bg-white border border-border rounded-xl shadow-sm overflow-hidden flex flex-col relative">
+      <div class="px-6 py-4 border-b border-border flex justify-between items-center bg-gray-50/50">
+        <h2 class="text-sm font-bold text-primary">Urutan Halte</h2>
+        <button onclick="openAddShelterModal()" class="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:text-tertiary transition-colors">
+          <i class="fa-solid fa-plus-circle"></i> Tambah Halte
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-6 relative">
+        <div class="route-track"></div>
+        <div class="bus-animation hidden"><i class="fa-solid fa-bus"></i></div>
+
+        <div id="shelter-timeline" class="flex flex-col gap-4 relative z-10"></div>
+
+        <div id="timeline-empty" class="hidden flex flex-col items-center justify-center py-10 text-gray-400">
+          <i class="fa-solid fa-map-location-dot text-3xl mb-2 text-gray-300"></i>
+          <p class="text-sm">Belum ada halte di koridor ini.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- KOLOM KANAN: Buses -->
+    <div class="lg:col-span-1 bg-white border border-border rounded-xl shadow-sm overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b border-border flex justify-between items-center bg-gray-50/50">
+        <h2 class="text-sm font-bold text-primary">Armada Bertugas</h2>
+        <button onclick="openAddBusModal()" class="text-gray-400 hover:text-primary transition-colors" title="Tugaskan Armada">
+          <i class="fa-solid fa-plus-circle"></i>
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 space-y-3" id="bus-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL: TAMBAH/EDIT SHELTER -->
+<div id="modal-shelter" class="hidden fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-200">
+    <div class="px-5 py-4 border-b border-border flex justify-between items-center">
+      <h3 class="text-lg font-bold text-primary" id="modal-shelter-title">Tambah Halte</h3>
+      <button type="button" onclick="closeModal('modal-shelter')" class="text-gray-400 hover:text-primary transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <form id="form-shelter">
+      <input type="hidden" name="action_type" id="shelter-action-type" value="add">
+      <input type="hidden" name="relation_id" id="shelter-relation-id" value="">
+      <div class="p-5 flex flex-col gap-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Pilih Halte</label>
+          <select id="select-master-shelter" name="shelter_id" required placeholder="Cari halte..."></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Urutan Ke-</label>
+          <input type="number" name="order" id="input-order" required min="1" class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors">
+        </div>
+      </div>
+      <div class="px-5 py-4 bg-gray-50 border-t border-border flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-shelter')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary transition-colors">Batal</button>
+        <button type="submit" class="px-4 py-2 text-sm font-medium bg-primary text-white rounded-md hover:bg-primary/90 transition-colors">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: TUGASKAN BUS (BULK) -->
+<div id="modal-bus" class="hidden fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-200">
+    <div class="px-5 py-4 border-b border-border flex justify-between items-center">
+      <h3 class="text-lg font-bold text-primary">Tugaskan Armada</h3>
+      <button type="button" onclick="closeModal('modal-bus')" class="text-gray-400 hover:text-primary transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <form id="form-bus">
+      <div class="p-5 flex flex-col gap-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">List Armada</label>
+          <div id="selected-bus-badges" class="flex flex-wrap gap-2 min-h-[40px] p-2 border border-dashed border-border rounded-md bg-gray-50/50">
+            <span class="text-xs text-gray-400 italic">Belum ada armada dipilih.</span>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Pilih Armada</label>
+          <select id="select-master-bus" name="bus_code" placeholder="Cari armada..."></select>
+        </div>
+
+        <!-- CONTAINER BADGE -->
+      </div>
+      <div class="px-5 py-4 bg-gray-50 border-t border-border flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-bus')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary transition-colors">Batal</button>
+        <button type="submit" id="btn-submit-bus" class="px-4 py-2 text-sm font-medium bg-primary text-white rounded-md hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>Tugaskan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // STATE
+  // ==========================================
+  const CORRIDOR_ID = window.location.pathname.split('/').pop()
+  let allMasterShelters = []
+  let allMasterBuses = []
+  let corridorShelters = []
+  let corridorBuses = []
+  let tomSelectShelter = null
+  let tomSelectBus = null
+
+  // ==========================================
+  // MODAL HELPERS
+  // ==========================================
+  window.openModal = function(modalId) {
+    const modal = document.getElementById(modalId)
+    if (!modal) return
+    const content = modal.querySelector('div')
+    modal.classList.remove('hidden')
+    setTimeout(() => {
+      modal.classList.remove('opacity-0')
+      content.classList.remove('scale-95')
+      content.classList.add('scale-100')
+    }, 10)
+  }
+
+  window.closeModal = function(modalId) {
+    const modal = document.getElementById(modalId)
+    if (!modal) return
+    const content = modal.querySelector('div')
+    modal.classList.add('opacity-0')
+    content.classList.remove('scale-100')
+    content.classList.add('scale-95')
+    setTimeout(() => {
+      modal.classList.add('hidden')
+    }, 200)
+  }
+
+  // ==========================================
+  // OPEN MODAL: SHELTER
+  // ==========================================
+  window.openAddShelterModal = function() {
+    document.getElementById('form-shelter').reset()
+    document.getElementById('modal-shelter-title').textContent = 'Tambah Halte'
+    document.getElementById('shelter-action-type').value = 'add'
+    document.getElementById('shelter-relation-id').value = ''
+    if (tomSelectShelter) tomSelectShelter.clear()
+
+    const nextOrder = corridorShelters.length > 0 ?
+      Math.max(...corridorShelters.map(s => s.order)) + 1 :
+      1
+    document.getElementById('input-order').value = nextOrder
+
+    openModal('modal-shelter')
+  }
+
+  window.editShelter = function(relationId, shelterId, order) {
+    document.getElementById('modal-shelter-title').textContent = 'Edit Halte'
+    document.getElementById('shelter-action-type').value = 'edit'
+    document.getElementById('shelter-relation-id').value = relationId
+    document.getElementById('input-order').value = order
+    if (tomSelectShelter) tomSelectShelter.setValue(shelterId)
+    openModal('modal-shelter')
+  }
+
+  // ==========================================
+  // OPEN MODAL: BUS
+  // ==========================================
+  window.openAddBusModal = function() {
+    document.getElementById('form-bus').reset()
+    if (tomSelectBus) tomSelectBus.clear() // Ini akan memicu onChange -> badge kosong
+    renderBusBadges([]) // Force reset visual
+    openModal('modal-bus')
+  }
+
+  // ==========================================
+  // FETCH MASTER
+  // ==========================================
+  async function fetchMasterData() {
+    try {
+      const [resShelters, resBuses] = await Promise.all([
+        fetch('/shelters/data'),
+        fetch('/buses/data')
+      ])
+      const dataShelters = await resShelters.json()
+      const dataBuses = await resBuses.json()
+
+      allMasterShelters = dataShelters.success ? dataShelters.shelters : []
+      allMasterBuses = dataBuses.success ? dataBuses.data : []
+
+      const shelterOptions = allMasterShelters.map(s => ({
+        value: s.id_halte,
+        text: `${s.nama_halte} (${s.alamat})`
+      }))
+
+      const busOptions = allMasterBuses.map(b => ({
+        value: b.kode_armada,
+        text: `${b.kode_armada} - ${b.nomor_polisi}`
+      }))
+
+      tomSelectShelter = new TomSelect('#select-master-shelter', {
+        options: shelterOptions,
+        searchField: ['text'],
+        create: false,
+        dropdownParent: 'body',
+        placeholder: 'Cari halte...'
+      })
+
+      tomSelectBus = new TomSelect('#select-master-bus', {
+        options: busOptions,
+        searchField: ['text'],
+        create: false,
+        dropdownParent: 'body',
+        placeholder: 'Cari armada...',
+        maxItems: null,
+        // JANGAN gunakan render.item yang mengembalikan ''
+        // onChange akan tetap terpicu karena kita tidak merusak render internal
+        onChange: function(values) {
+          renderBusBadges(values)
+        }
+      })
+
+    } catch (error) {
+      showNotification('error', 'Gagal Memuat Master Data', error.message)
+    }
+  }
+
+  // ==========================================
+  // BULK ASSIGN: BADGE RENDERING
+  // ==========================================
+  function renderBusBadges(selectedCodes) {
+    const container = document.getElementById('selected-bus-badges')
+    const submitBtn = document.getElementById('btn-submit-bus')
+    container.innerHTML = ''
+
+    if (!selectedCodes || selectedCodes.length === 0) {
+      container.innerHTML = `<span class="text-xs text-gray-400 italic">Belum ada armada dipilih.</span>`
+      submitBtn.disabled = true
+      submitBtn.classList.add('opacity-50', 'cursor-not-allowed')
+      return
+    }
+
+    submitBtn.disabled = false
+    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed')
+
+    selectedCodes.forEach(code => {
+      // Cari data bus dari allMasterBuses berdasarkan kode
+      const busData = allMasterBuses.find(b => b.kode_armada === code)
+      const plate = busData ? busData.nomor_polisi : 'Unknown'
+
+      const badge = document.createElement('div')
+      badge.className = 'inline-flex items-center gap-2 px-2.5 py-1 bg-white border border-primary/20 text-primary text-xs font-medium rounded-sm shadow-sm transition-all hover:border-primary/40'
+      badge.innerHTML = `
+            <span class="font-mono">${code}</span>
+            <span class="text-gray-400">-</span>
+            <span>${plate}</span>
+            <button type="button" onclick="removeBusBadge('${code}')" class="ml-1 text-gray-400 hover:text-red-500 transition-colors">
+                <i class="fa-solid fa-xmark text-[10px]"></i>
+            </button>
+        `
+      container.appendChild(badge)
+    })
+  }
+
+  // Fungsi untuk menghapus badge
+  window.removeBusBadge = function(code) {
+    if (tomSelectBus) {
+      tomSelectBus.removeItem(code) // Ini akan memicu onChange -> renderBusBadges ulang
+    }
+  }
+
+  // ==========================================
+  // FETCH CORRIDOR DETAIL
+  // ==========================================
+  async function fetchCorridorDetail() {
+    try {
+      const response = await fetch(`/corridors/${CORRIDOR_ID}/details`)
+      const result = await response.json()
+
+      if (result.success) {
+        corridorShelters = result.data.shelters || []
+        corridorBuses = result.data.buses || []
+        renderTimeline()
+        renderBusList()
+      } else {
+        showNotification('error', 'Gagal Memuat Detail', result.message)
+      }
+    } catch (error) {
+      showNotification('error', 'Gagal Memuat Detail Koridor', error.message)
+    }
+  }
+
+  // ==========================================
+  // RENDER TIMELINE
+  // ==========================================
+  function renderTimeline() {
+    const container = document.getElementById('shelter-timeline')
+    const emptyState = document.getElementById('timeline-empty')
+    container.innerHTML = ''
+
+    if (corridorShelters.length === 0) {
+      emptyState.classList.remove('hidden')
+      return
+    }
+    emptyState.classList.add('hidden')
+
+    corridorShelters
+      .sort((a, b) => a.order - b.order)
+      .forEach((shelter, index) => {
+        const div = document.createElement('div')
+        div.className = 'route-item flex items-start gap-4 p-3 rounded-lg relative group'
+        div.style.animationDelay = `${index * 50}ms`
+
+        div.innerHTML = `
+                <div class="route-dot mt-1.5 flex-shrink-0"></div>
+                <div class="route-card flex-1 bg-white border border-border rounded-lg p-4 shadow-sm relative">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[10px] font-mono font-bold text-gray-400 block mb-1">URUTAN ${shelter.urutan}</span>
+                            <h4 class="text-sm font-bold text-primary">${shelter.nama_halte}</h4>
+                            <p class="text-xs text-gray-500 mt-0.5">${shelter.alamat}</p>
+                        </div>
+                        <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button onclick="editShelter(${shelter.relation_id}, '${shelter.shelter_id}', ${shelter.order})" class="p-1.5 text-gray-400 hover:text-tertiary transition-colors" title="Edit">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="deleteShelter(${shelter.relation_id})" class="p-1.5 text-gray-400 hover:text-red-500 transition-colors" title="Hapus">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `
+        container.appendChild(div)
+      })
+  }
+
+  // ==========================================
+  // RENDER BUS LIST
+  // ==========================================
+  function renderBusList() {
+    const container = document.getElementById('bus-list')
+    container.innerHTML = ''
+
+    if (corridorBuses.length === 0) {
+      container.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">Belum ada armada ditugaskan.</p>`
+      return
+    }
+
+    corridorBuses.forEach(bus => {
+      const div = document.createElement('div')
+      div.className = 'flex items-center justify-between p-3 border border-border rounded-lg hover:bg-gray-50 transition-colors group'
+      div.innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+            <i class="fa-solid fa-bus text-sm"></i>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-primary font-mono">${bus.kode_armada}</p>
+            <p class="text-[10px] text-gray-500">${bus.nomor_polisi}</p>
+          </div>
+        </div>
+        <button onclick="deleteBus(${bus.id_detail}, ${bus.kode_armada})" class="text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all" title="Lepas Armada">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      `
+      container.appendChild(div)
+    })
+  }
+
+  // ==========================================
+  // DELETE ACTIONS
+  // ==========================================
+  window.deleteShelter = async function(relationId) {
+    if (!confirm('Hapus halte dari koridor ini?')) return
+    try {
+      const res = await fetch(`/corridors/${CORRIDOR_ID}/shelters/${relationId}`, {
+        method: 'DELETE'
+      })
+      const result = await res.json()
+      if (result.success) {
+        fetchCorridorDetail()
+        showNotification('success', 'Berhasil', result.message)
+      } else {
+        showNotification('error', 'Gagal', result.message)
+      }
+    } catch (err) {
+      showNotification('error', 'Gagal', err.message)
+    }
+  }
+
+  window.deleteBus = async function(detailId, busCode) {
+    const normalizedCode = String(busCode).padStart(2, '0')
+    const isDelete = await showConfirm('warning', 'Batalkan Armada', `Apakah anda yakin untuk menghapus armada ${normalizedCode} dari koridor ini?`, 'yes_no_btn')
+    if (!isDelete) return
+    try {
+      const res = await fetch(`/corridors/${CORRIDOR_ID}/buses/${detailId}`, {
+        method: 'DELETE'
+      })
+      const result = await res.json()
+      if (result.success) {
+        fetchCorridorDetail()
+        showNotification('success', 'Berhasil', result.message)
+      } else {
+        showNotification('error', 'Gagal', result.message)
+      }
+    } catch (err) {
+      showNotification('error', 'Gagal', err.message)
+    }
+  }
+
+  window.confirmDeleteCorridor = async function() {
+    if (!confirm('PERINGATAN: Menghapus koridor ini akan menghapus semua relasi halte dan armada terkait. Lanjutkan?')) return
+    try {
+      const res = await fetch(`/corridors/${CORRIDOR_ID}`, {
+        method: 'DELETE'
+      })
+      const result = await res.json()
+      if (result.success) {
+        window.location.href = '/corridors'
+      } else {
+        showNotification('error', 'Gagal Menghapus', result.message)
+      }
+    } catch (err) {
+      showNotification('error', 'Gagal', err.message)
+    }
+  }
+
+  // ==========================================
+  // INITIALIZATION
+  // ==========================================
+  document.addEventListener('DOMContentLoaded', () => {
+    fetchMasterData().then(fetchCorridorDetail)
+
+    // Animasi hover bus
+    // ==========================================
+    // INTERACTIVE BUS ANIMATION
+    // ==========================================
+    // ==========================================
+    // INTERACTIVE BUS ANIMATION (v2 - Bus Stays Parked)
+    // ==========================================
+    const busAnim = document.querySelector('.bus-animation')
+    const timelineContainer = document.querySelector('.route-track').parentElement
+    let currentBusAnimation = null
+    let busCurrentY = 0 // Track posisi bus secara eksplisit (dalam pixel)
+    let lastHoveredItem = null // Track halte terakhir yang di-hover
+
+    // Fungsi untuk menggerakkan bus ke posisi Y tertentu
+    function driveBusTo(targetY, duration) {
+      if (currentBusAnimation) currentBusAnimation.cancel()
+
+      // Efek "roar" saat start
+      busAnim.classList.add('driving')
+      setTimeout(() => busAnim.classList.remove('driving'), 300)
+
+      // Bus berhenti "berhenti" (hapus status stopped) saat mulai jalan
+      busAnim.classList.remove('stopped')
+
+      // Hitung jarak untuk durasi natural
+      const distance = Math.abs(targetY - busCurrentY)
+      // Speed: 250px per detik (lebih lambat, lebih dramatis)
+      const calculatedDuration = Math.max(500, (distance / 250) * 1000)
+
+      currentBusAnimation = busAnim.animate([{
+          transform: `translateY(${busCurrentY}px)`
+        },
+        {
+          transform: `translateY(${targetY}px)`
+        }
+      ], {
+        duration: calculatedDuration,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        fill: 'forwards'
+      })
+
+      // Update posisi setelah animasi selesai
+      currentBusAnimation.onfinish = () => {
+        busCurrentY = targetY
+        busAnim.classList.add('stopped')
+        busAnim.style.transform = `translateY(${targetY}px)` // Simpan posisi final
+      }
+    }
+
+    // Event: Hover pada card halte
+    // Event: Hover pada card halte
+    timelineContainer.addEventListener('mouseover', (e) => {
+      const hoveredItem = e.target.closest('.route-item')
+      if (!hoveredItem || hoveredItem === lastHoveredItem) return
+
+      lastHoveredItem = hoveredItem
+
+      // AMBIL ELEMEN DOT DI DALAM CARD YANG DI-HOVER
+      const dotElement = hoveredItem.querySelector('.route-dot')
+      if (!dotElement) return
+
+      // Hitung posisi dot relatif terhadap container timeline
+      const dotRect = dotElement.getBoundingClientRect()
+      const containerRect = timelineContainer.getBoundingClientRect()
+
+      // Posisi target: titik tengah dot, dikurangi setengah tinggi ikon bus (agar sejajar)
+      // Ikon bus tinggi sekitar 20px, jadi kita kurangi ~10px agar center-nya pas
+      const targetY = (dotRect.top - containerRect.top) + (dotRect.height / 2) - 10
+
+      // Tampilkan bus jika masih tersembunyi
+      busAnim.classList.remove('hidden')
+
+      driveBusTo(targetY)
+    })
+
+    // Event: Mouse keluar dari container timeline
+    // (Bus tetap di posisi terakhir sesuai permintaan)
+    // Jika ingin bus "pulang" saat mouse keluar total, uncomment blok di bawah:
+    /*
+    timelineContainer.addEventListener('mouseleave', () => {
+        if (currentBusAnimation) {
+            currentBusAnimation.cancel()
+        }
+        busAnim.style.transform = 'translateY(0px)'
+        busCurrentY = 0
+        busAnim.classList.remove('stopped')
+        busAnim.classList.add('hidden')
+        lastHoveredItem = null
+    })
+    */
+
+    // Submit Shelter Form
+    document.getElementById('form-shelter').addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const form = e.target
+      const formData = new FormData(form)
+      const action = formData.get('action_type')
+      const relationId = formData.get('relation_id')
+      const isEdit = action === 'edit'
+
+      // Bangun payload bersih, hanya kirim yang dibutuhkan backend
+      const payload = {
+        shelter_id: formData.get('shelter_id'),
+        order: parseInt(formData.get('order'))
+      }
+
+      const url = isEdit ?
+        `/corridors/${CORRIDOR_ID}/shelters/${relationId}` :
+        `/corridors/${CORRIDOR_ID}/shelters`
+
+      const submitBtn = form.querySelector('button[type="submit"]')
+      const originalText = submitBtn.innerHTML
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...'
+      submitBtn.disabled = true
+
+      try {
+        const res = await fetch(url, {
+          method: isEdit ? 'PUT' : 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        })
+        const result = await res.json()
+        if (result.success) {
+          closeModal('modal-shelter')
+          fetchCorridorDetail()
+          showNotification('success', 'Berhasil', result.message)
+        } else {
+          showNotification('error', 'Gagal', result.message)
+        }
+      } catch (err) {
+        showNotification('error', 'Gagal', err.message)
+      } finally {
+        submitBtn.innerHTML = originalText
+        submitBtn.disabled = false
+      }
+    })
+
+    // Submit Bus Form
+    // Submit Bus Form (Bulk)
+    document.getElementById('form-bus').addEventListener('submit', async (e) => {
+      e.preventDefault()
+
+      // Ambil semua nilai yang dipilih dari TomSelect
+      const selectedCodes = tomSelectBus.getValue()
+
+      if (selectedCodes.length === 0) return
+
+      const submitBtn = document.getElementById('btn-submit-bus')
+      const originalText = submitBtn.innerHTML
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menugaskan...'
+      submitBtn.disabled = true
+
+      try {
+        const res = await fetch(`/corridors/${CORRIDOR_ID}/buses/bulk`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            bus_codes: selectedCodes
+          })
+        })
+        const result = await res.json()
+
+        if (result.success) {
+          closeModal('modal-bus')
+          fetchCorridorDetail()
+          showNotification('success', 'Berhasil', result.message)
+        } else {
+          showNotification('error', 'Gagal', result.message)
+        }
+      } catch (err) {
+        showNotification('error', 'Gagal', err.message)
+      } finally {
+        submitBtn.innerHTML = originalText
+        submitBtn.disabled = false
+      }
+    })
+  })
+</script>

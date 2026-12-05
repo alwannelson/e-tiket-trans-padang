@@ -1,0 +1,384 @@
+<!-- Halaman Master Koridor -->
+<div class="p-6 md:p-8 max-w-7xl mx-auto h-full flex flex-col">
+
+  <!-- Header Halaman & Tombol Tambah -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-primary">Master Koridor</h1>
+      <p class="text-sm text-gray-500 mt-1">Kelola data jalur dan rute bus Trans Padang.</p>
+    </div>
+
+    <button onclick="openModal('modal-tambah')" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white text-sm font-medium px-4 py-2 rounded-md transition-colors w-full md:w-auto">
+      <i class="fa-solid fa-plus"></i>
+      Tambah Koridor
+    </button>
+  </div>
+
+  <!-- Filter & Search Bar -->
+  <div class="bg-white border border-border rounded-lg p-4 mb-4 shadow-sm flex flex-col md:flex-row gap-3">
+    <div class="flex-1 relative">
+      <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+      <input type="text" id="search-nomor" onkeyup="filterTable()" placeholder="Cari nomor koridor..." class="w-full pl-9 pr-4 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-tertiary focus:border-tertiary transition-colors">
+    </div>
+    <div class="flex-1 relative">
+      <i class="fa-solid fa-tag absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+      <input type="text" id="search-label" onkeyup="filterTable()" placeholder="Cari label koridor..." class="w-full pl-9 pr-4 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-tertiary focus:border-tertiary transition-colors">
+    </div>
+  </div>
+
+  <!-- Tabel Data Koridor -->
+  <div class="bg-white border border-border rounded-lg overflow-hidden flex-1 flex flex-col">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left" id="table-koridor">
+        <thead>
+          <tr class="border-b border-border bg-gray-50">
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide w-16">No.</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide">Nomor</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide">Label Koridor</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide">Halte Awal</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide">Halte Akhir</th>
+            <th class="px-5 py-3 text-xs font-medium text-gray-500 uppercase tracking-wide text-right w-32">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <!-- Data akan dirender oleh JavaScript -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="hidden flex-1 flex flex-col items-center justify-center py-12">
+      <div class="w-8 h-8 border-4 border-gray-200 border-t-primary rounded-full animate-spin mb-3"></div>
+      <p class="text-sm text-gray-500">Memuat data...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden flex-1 flex flex-col items-center justify-center py-12 text-gray-400">
+      <i class="fa-solid fa-route text-4xl mb-3 text-gray-300"></i>
+      <p class="text-sm">Data koridor tidak ditemukan.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: TAMBAH KORIDOR                      -->
+<!-- ========================================== -->
+<div id="modal-tambah" class="hidden fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity duration-200">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-200">
+    <div class="px-5 py-4 border-b border-border flex justify-between items-center">
+      <h3 class="text-lg font-bold text-primary">Tambah Koridor Baru</h3>
+      <button type="button" onclick="closeModal('modal-tambah')" class="text-gray-400 hover:text-primary transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+    <form id="form-create">
+      <div class="p-5 flex flex-col gap-4">
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Nomor Koridor</label>
+            <input type="text" name="nomor_koridor" required placeholder="Contoh: 1A" class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Label</label>
+            <input type="text" name="label_koridor" required placeholder="Contoh: Anak Air - Pantai" class="w-full px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:border-tertiary focus:ring-1 focus:ring-tertiary transition-colors">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Halte Awal</label>
+          <select id="select-halte-awal" name="halte_awal_id" required placeholder="Cari halte awal..."></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Halte Akhir</label>
+          <select id="select-halte-akhir" name="halte_akhir_id" required placeholder="Cari halte akhir..."></select>
+        </div>
+
+      </div>
+      <div class="px-5 py-4 bg-gray-50 border-t border-border flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-tambah')" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary transition-colors">Batal</button>
+        <button type="submit" class="px-4 py-2 text-sm font-medium bg-primary text-white rounded-md hover:bg-primary/90 transition-colors">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // STATE GLOBAL
+  // ==========================================
+  let allCorridors = []
+  let selectAwalInstance = null
+  let selectAkhirInstance = null
+
+  // ==========================================
+  // FUNGSI MODAL (Global)
+  // ==========================================
+  window.openModal = function(modalId) {
+    const modal = document.getElementById(modalId)
+    if (!modal) return
+    const content = modal.querySelector('div')
+    modal.classList.remove('hidden')
+    setTimeout(() => {
+      modal.classList.remove('opacity-0')
+      content.classList.remove('scale-95')
+      content.classList.add('scale-100')
+    }, 10)
+  }
+
+  window.closeModal = function(modalId) {
+    const modal = document.getElementById(modalId)
+    if (!modal) return
+    const content = modal.querySelector('div')
+    modal.classList.add('opacity-0')
+    content.classList.remove('scale-100')
+    content.classList.add('scale-95')
+    setTimeout(() => {
+      modal.classList.add('hidden')
+    }, 200)
+  }
+
+  // ==========================================
+  // FETCH DATA KORIDOR
+  // ==========================================
+  async function fetchCorridors() {
+    const tbody = document.getElementById('table-body')
+    const loadingState = document.getElementById('loading-state')
+    const emptyState = document.getElementById('empty-state')
+
+    tbody.innerHTML = ''
+    loadingState.classList.remove('hidden')
+    emptyState.classList.add('hidden')
+
+    try {
+      const response = await fetch('/corridors/data')
+      const result = await response.json()
+
+      if (!result.success) throw new Error(result.message)
+
+      allCorridors = result.data
+      renderTable(allCorridors)
+
+    } catch (error) {
+      showNotification('error', 'Gagal Memuat Data', error.message || 'Terjadi kesalahan sistem.')
+      emptyState.classList.remove('hidden')
+    } finally {
+      loadingState.classList.add('hidden')
+    }
+  }
+
+  // ==========================================
+  // INIT TOMSELECT (HALTE)
+  // ==========================================
+  async function initHalteSelects() {
+    try {
+      const response = await fetch('/shelters/data')
+      const result = await response.json()
+
+      let sheltersData = null
+      if (Array.isArray(result)) sheltersData = result
+      else if (result && Array.isArray(result.data)) sheltersData = result.data
+      else if (result && Array.isArray(result.shelters)) sheltersData = result.shelters
+      else if (result && result.success === false) throw new Error(result.message)
+
+      if (!sheltersData || sheltersData.length === 0) {
+        return showNotification('warning', 'Data Halte Kosong', 'Tidak ada data halte untuk dipilih.')
+      }
+
+      const options = sheltersData.map(halte => ({
+        value: halte.id_halte,
+        text: `${halte.nama_halte} <=> ${halte.alamat}`
+      }))
+
+      // Fungsi helper untuk membuat config TomSelect
+      const createTomSelectConfig = (placeholder, itemClass, isAkhir = false) => ({
+        options: options,
+        searchField: ['text'],
+        maxItems: 1,
+        create: false,
+        dropdownParent: 'body',
+        placeholder: placeholder,
+        render: {
+          option: function(data, escape) {
+            // Jika ini select Halte Akhir, cek apakah data.value sama dengan Halte Awal
+            let extraClass = ''
+            if (isAkhir && selectAwalInstance && selectAwalInstance.getValue() === data.value) {
+              extraClass = 'bg-green-50 text-green-700 opacity-60' // Tandai sebagai sudah dipilih
+            }
+            return `<div class="py-1 px-2 text-sm ${extraClass}">${escape(data.text)}</div>`
+          },
+          item: function(data, escape) {
+            return `<div class="text-sm ${itemClass}">${escape(data.text)}</div>`
+          }
+        }
+      })
+
+      // Inisialisasi Halte Awal (Hijau)
+      if (!selectAwalInstance) {
+        selectAwalInstance = new TomSelect(
+          '#select-halte-awal',
+          createTomSelectConfig('Cari halte awal...', 'item-halte-awal')
+        )
+      } else {
+        selectAwalInstance.clearOptions()
+        selectAwalInstance.addOptions(options)
+      }
+
+      // Inisialisasi Halte Akhir (Kuning)
+      if (!selectAkhirInstance) {
+        selectAkhirInstance = new TomSelect(
+          '#select-halte-akhir',
+          createTomSelectConfig('Cari halte akhir...', 'item-halte-akhir')
+        )
+      } else {
+        selectAkhirInstance.clearOptions()
+        selectAkhirInstance.addOptions(options)
+      }
+
+    } catch (error) {
+      console.error('[Error] Gagal memuat halte:', error)
+      showNotification('error', 'Gagal Memuat Halte', error.message || 'Tidak dapat mengambil daftar halte.')
+    }
+  }
+
+  // ==========================================
+  // RENDER TABEL
+  // ==========================================
+  function renderTable(data) {
+    const tbody = document.getElementById('table-body')
+    const emptyState = document.getElementById('empty-state')
+
+    tbody.innerHTML = ''
+
+    if (data.length === 0) {
+      emptyState.classList.remove('hidden')
+      return
+    }
+
+    emptyState.classList.add('hidden')
+    const fragment = document.createDocumentFragment()
+
+    data.forEach((corridor, index) => {
+      const tr = document.createElement('tr')
+      tr.className = 'border-b border-border hover:bg-gray-50/50 transition-colors'
+
+      const id = corridor.id_koridor || '-'
+      const nomor = corridor.nomor_koridor || '-'
+      const label = corridor.label_koridor || '-'
+      const halteAwal = corridor.nama_halte_awal || corridor.halte_awal_id || '-'
+      const halteAkhir = corridor.nama_halte_akhir || corridor.halte_akhir_id || '-'
+
+      tr.innerHTML = `
+        <td class="px-5 py-3 text-sm text-gray-500">${index + 1}</td>
+        <td class="px-5 py-3 text-sm font-bold text-primary font-mono">K${nomor}</td>
+        <td class="px-5 py-3 text-sm font-medium text-gray-700">${label}</td>
+        <td class="px-5 py-3 text-sm text-gray-600">${halteAwal}</td>
+        <td class="px-5 py-3 text-sm text-gray-600">${halteAkhir}</td>
+        <td class="px-5 py-3 text-right">
+            <a href="/corridors/manage/${id}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-gray-100 text-gray-700 hover:bg-primary hover:text-white rounded-sm transition-colors" data-tooltip="Kelola Detail Koridor">
+                <i class="fa-solid fa-sliders text-[10px] pointer-events-none"></i>
+                Kelola
+            </a>
+        </td>
+      `
+      fragment.appendChild(tr)
+    })
+
+    tbody.appendChild(fragment)
+  }
+
+  // ==========================================
+  // FILTER
+  // ==========================================
+  window.filterTable = function() {
+    const searchNomor = (document.getElementById('search-nomor').value || '').toLowerCase().trim()
+    const searchLabel = (document.getElementById('search-label').value || '').toLowerCase().trim()
+
+    if (searchNomor === '' && searchLabel === '') {
+      renderTable(allCorridors)
+      return
+    }
+
+    const filteredData = allCorridors.filter(corridor => {
+      // PERBAIKAN: Bungkus dengan String() agar aman jika tipenya number
+      const nomor = String(corridor.nomor_koridor || '').toLowerCase().trim()
+      const label = String(corridor.label_koridor || '').toLowerCase().trim()
+
+      const matchNomor = nomor.includes(searchNomor)
+      const matchLabel = label.includes(searchLabel)
+
+      return matchNomor && matchLabel
+    })
+
+    renderTable(filteredData)
+  }
+
+  // ==========================================
+  // INISIALISASI
+  // ==========================================
+  document.addEventListener('DOMContentLoaded', () => {
+    fetchCorridors()
+    initHalteSelects()
+
+    const modalTambah = document.getElementById('modal-tambah')
+
+    // --- Reset TomSelect saat modal ditutup ---
+    // Menggunakan MutationObserver untuk mendeteksi perubahan class 'hidden'
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (mutation.attributeName === 'class' && modalTambah.classList.contains('hidden')) {
+          if (selectAwalInstance) selectAwalInstance.clear()
+          if (selectAkhirInstance) selectAkhirInstance.clear()
+        }
+      })
+    })
+    observer.observe(modalTambah, {
+      attributes: true
+    })
+
+    // --- Close modal dengan tombol Escape ---
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!modalTambah.classList.contains('hidden')) {
+          closeModal('modal-tambah')
+        }
+      }
+    })
+
+    // --- Submit Form Tambah ---
+    const formCreate = document.getElementById('form-create')
+    formCreate.addEventListener('submit', async (evt) => {
+      evt.preventDefault()
+      const submitBtn = formCreate.querySelector('button[type="submit"]')
+      const originalText = submitBtn.innerHTML
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...'
+      submitBtn.disabled = true
+
+      const formData = new FormData(formCreate)
+      const data = Object.fromEntries(formData.entries())
+
+      try {
+        const response = await fetch('/corridors/new', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        })
+        const result = await response.json()
+        if (!result.success) throw new Error(result.message)
+
+        closeModal('modal-tambah')
+        formCreate.reset()
+        // Note: reset() tidak berpengaruh pada TomSelect, tapi MutationObserver di atas akan menangani
+        showNotification('success', 'Berhasil Menyimpan', result.message || 'Data koridor berhasil ditambahkan.')
+        fetchCorridors()
+      } catch (error) {
+        showNotification('error', 'Gagal Menyimpan', error.message || 'Koneksi terputus.')
+      } finally {
+        submitBtn.innerHTML = originalText
+        submitBtn.disabled = false
+      }
+    })
+  })
+</script>
