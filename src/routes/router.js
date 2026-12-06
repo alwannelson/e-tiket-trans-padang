@@ -217,4 +217,26 @@ Router.post(
     controller.admin.corridorController.manage.bulkInsertBus
 )
 
+Router.delete(
+    '/corridors/:id',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.corridorController.manage.deleteCorridorById
+)
+
+Router.post(
+    '/corridors/:id/shelters/import',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    middlewares.multerMiddleware.uploadExcel.single('excel_file'),
+    controller.admin.corridorController.manage.importShelters
+)
+
+Router.put(
+    '/corridors/:id/shelters/:relationId',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    controller.admin.corridorController.manage.editShelterChild
+)
+
 module.exports = Router

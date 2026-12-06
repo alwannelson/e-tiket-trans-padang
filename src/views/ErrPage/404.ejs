@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — Halaman Tidak Ditemukan | Trans Padang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Roboto', 'sans-serif'] },
+                    colors: {
+                        primary: '#0F172A',
+                        secondary: '#F8FAFC',
+                        tertiary: '#3B82F6',
+                        border: '#E2E8F0',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans bg-secondary text-primary min-h-screen flex items-center justify-center p-6">
+
+    <div class="max-w-5xl w-full">
+        
+        <!-- Garis aksen atas -->
+        <div class="w-12 h-1 bg-primary mb-8"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
+            
+            <!-- Kolom Kiri: Foto Ilustrasi -->
+            <div class="md:col-span-6">
+                <div class="relative">
+                    <!-- 
+                      GANTI src dengan path foto Anda.
+                      Jika di folder public/images/404.png, gunakan src="/images/404.png"
+                    -->
+                    <img 
+                        src="/images/404-pict.png" 
+                        alt="Ilustrasi halaman tidak ditemukan"
+                        class="w-full h-auto max-h-[400px] object-contain select-none"
+                        draggable="false"
+                    >
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Pesan & Aksi -->
+            <div class="md:col-span-6">
+                <p class="text-[10px] font-mono text-gray-400 uppercase tracking-[0.2em] mb-4">
+                    Whooppp...
+                </p>
+                
+                <h1 class="text-3xl md:text-4xl font-bold text-primary leading-tight mb-4">
+                    Halaman yang Anda cari tidak tersedia.
+                </h1>
+                
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <a href="/" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white text-sm font-medium px-5 py-2.5 rounded-md transition-colors">
+                        <i class="fa-solid fa-house text-xs"></i>
+                        Kembali ke Beranda
+                    </a>
+                    <button onclick="history.back()" class="inline-flex items-center justify-center gap-2 border border-border text-gray-600 hover:bg-white text-sm font-medium px-5 py-2.5 rounded-md transition-colors">
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                        Halaman Sebelumnya
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer minimalis -->
+        <div class="mt-16 pt-6 border-t border-border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <p class="text-[10px] font-mono text-gray-400 uppercase tracking-wider">e-Tiket Trans Padang</p>
+            <p class="text-[10px] text-gray-400">
+                Kode Status: <span class="font-mono text-gray-600">404 Not Found</span>
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        // Menampilkan path yang gagal dimuat
+        const path = window.location.pathname + window.location.search
+        document.getElementById('request-path').textContent = path || '/'
+    </script>
+
+</body>
+</html>

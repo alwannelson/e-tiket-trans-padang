@@ -22,15 +22,16 @@ exports.getCorridorsData = async (req, res) => {
                 k.label_koridor,
                 k.halte_awal_id,
                 k.halte_akhir_id,
+                k.deleted_at,
                 ha.nama_halte AS nama_halte_awal,
                 hb.nama_halte AS nama_halte_akhir
             FROM koridor k
             LEFT JOIN halte ha ON k.halte_awal_id = ha.id_halte
             LEFT JOIN halte hb ON k.halte_akhir_id = hb.id_halte
+            WHERE k.deleted_at IS NULL
             ORDER BY k.nomor_koridor ASC
             `
         )
-        console.log([getAllCorridors])
 
         res.status(200).json({
             success: true,
