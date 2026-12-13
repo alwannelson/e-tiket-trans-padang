@@ -7,6 +7,10 @@ const controller = {
     },
     user: {
         homeController: require('../controllers/User/Home'),
+        ticketController: {
+            index: require('../controllers/User/Tickets'),
+            order: require('../controllers/User/Tickets/order')
+        },
     },
     admin: {
         dashboardController: require('../controllers/Admin/Dashboard'),
@@ -31,7 +35,9 @@ Router.post('/register', controller.global.authController.postRegister)
 Router.post('/login', controller.global.authController.postLogin)
 Router.get('/logout', controller.global.authController.postLogout)
 
+//=====================================================================
 // User Routes ===============================================================================>O<=================================
+//=====================================================================
 
 Router.get(
     '/home',
@@ -39,7 +45,60 @@ Router.get(
     controller.user.homeController.getHomePage
 )
 
+// Ticket routes >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+
+Router.get(
+    '/tickets',
+    middlewares.authMiddleware.tokenCheck,
+    middlewares.authMiddleware.roleCheck('user'),
+    controller.user.ticketController.index.getTicketsPage
+)
+
+Router.get(
+    '/tickets/data',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('user'),
+    controller.user.ticketController.index.getAllTicketUser
+)
+
+Router.get(
+    '/tickets/:ticketId/qr',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('user'),
+    controller.user.ticketController.index.getTicketById
+)
+
+// Router.get(
+//     '/tickets/:id/qr',
+//     middlewares.authMiddleware.tokenCheckByAPI,
+//     middlewares.authMiddleware.roleCheck('user'),
+//     controller.user.ticketController.index.getTicketQR
+// )
+
+Router.post(
+    '/tickets/order-ticket',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheck('user'),
+    controller.user.ticketController.order.createTicket
+)
+
+Router.get(
+    '/tickets/order-ticket',
+    middlewares.authMiddleware.tokenCheck,
+    middlewares.authMiddleware.roleCheck('user'),
+    controller.user.ticketController.order.getOrderTicketPage
+)
+
+Router.get(
+    '/tickets/price',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheckByAPI('user'),
+    controller.user.ticketController.order.getTicketPrice
+)
+
+// =====================================================================
 // Admin Routes ==============================================================================>O<=================================
+// =====================================================================
 
 Router.get(
     '/dashboard',
@@ -150,7 +209,7 @@ Router.get(
 Router.get(
     '/corridors/data',
     middlewares.authMiddleware.tokenCheckByAPI,
-    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    middlewares.authMiddleware.roleCheckByAPI('admin', 'user'),
     controller.admin.corridorController.index.getCorridorsData
 )
 
@@ -171,7 +230,7 @@ Router.get(
 Router.get(
     '/corridors/:id/details',
     middlewares.authMiddleware.tokenCheckByAPI,
-    middlewares.authMiddleware.roleCheckByAPI('admin'),
+    middlewares.authMiddleware.roleCheckByAPI('admin', 'user'),
     controller.admin.corridorController.manage.getAllDataCorridor
 )
 
