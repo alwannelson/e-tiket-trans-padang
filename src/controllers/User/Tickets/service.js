@@ -83,7 +83,12 @@ async function orderTickets({ userId, id_rute, id_halte_awal, id_halte_akhir, je
 // =========================================================
 async function getTicketQR(id_tiket, userId) {
     const [rows] = await __DB__.execute(
-        `SELECT id_tiket, qr_token_encrypted, qr_token_iv, qr_token_auth_tag, status, kadaluarsa
+        `SELECT id_tiket, qr_token_encrypted, qr_token_iv, qr_token_auth_tag, 
+                status, kadaluarsa,
+                CASE 
+                    WHEN status = 'Belum Dipakai' AND kadaluarsa < NOW() THEN 'Kadaluarsa'
+                    ELSE status
+                END AS status_efektif
          FROM tiket
          WHERE id_tiket = ? AND id_pengguna = ? LIMIT 1`,
         [id_tiket, userId]
@@ -92,24 +97,25 @@ async function getTicketQR(id_tiket, userId) {
     if (!rows.length) throw new TicketError('Tiket tidak ditemukan', 404)
 
     const ticket = rows[0]
+    const status = ticket.status_efektif
+    
+    if (status === 'Terpakai') throw new TicketError('Tiket sudah digunakan', 410)
+    if (status === 'Kadaluarsa') throw new TicketError('Tiket telah kadaluarsa', 410)
 
-    if (ticket.status !== 'Belum Dipakai') {
-        throw new TicketError('Tiket tidak aktif atau sudah digunakan', 410)
-    }
+    // if (ticket.status !== 'Belum Dipakai') {
+    //     throw new TicketError('Tiket tidak aktif atau sudah digunakan', 410)
+    // }
 
-    if (new Date() >= new Date(ticket.kadaluarsa)) {
-        await __DB__.execute('UPDATE tiket SET status = "Kadaluarsa" WHERE id_tiket = ?', [id_tiket])
-        throw new TicketError('Tiket telah kadaluarsa', 410)
-    }
+    // if (new Date() >= new Date(ticket.kadaluarsa)) {
+    //     await __DB__.execute('UPDATE tiket SET status = "Kadaluarsa" WHERE id_tiket = ?', [id_tiket])
+    //     throw new TicketError('Tiket telah kadaluarsa', 410)
+    // }
 
     const token = decryptToken({
         encrypted: ticket.qr_token_encrypted,
         iv: ticket.qr_token_iv,
         authTag: ticket.qr_token_auth_tag
     })
-
-    console.log('[QR] Token hasil dekripsi:', token)
-    console.log('[QR] Panjang token:', token ? token.length : 0)
 
     return {
         id_tiket: ticket.id_tiket,

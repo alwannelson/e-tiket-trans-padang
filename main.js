@@ -9,6 +9,7 @@ const session = require('express-session')
 const path = require('path')
 const cors = require('cors')
 const boolCheck = require('./src/utils/boolean-check')
+const startCronTicket = require('./src/controllers/User/Tickets/cron')
 
 app.set('view engine', 'ejs')
 app.set('views', path.join(__dirname, './src/views'))
@@ -36,6 +37,8 @@ app.use('/', function (req, res) {
         message: 'Endpoint not found.'
     })
 })
+
+startCronTicket()
 
 const port = process.env.APP_PORT || 3000
 const appURL = process.env.APP_URL || 'http://localhost'

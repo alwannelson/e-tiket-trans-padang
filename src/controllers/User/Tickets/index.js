@@ -19,7 +19,7 @@ exports.getTicketQR = async (req, res) => {
         const userId = req.user._id
 
         const ticket = await ticketService.getTicketQR(id, userId)
-
+        
         return res.status(200).json({
             success: true,
             message: 'Berhasil membuat kode QR',
