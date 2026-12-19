@@ -61,6 +61,7 @@ exports.getTicketById = async (req, res) => {
     try {
         // Panggil service yang sudah kita buat sebelumnya
         const result = await ticketService.getTicketQR(ticketId, userId)
+        console.log(result)
         // result berisi { id_tiket, qrCode: "data:image/png;base64,...", status, expiredAt }
         res.json({ success: true, data: result })
     } catch (error) {

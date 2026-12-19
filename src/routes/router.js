@@ -3,7 +3,7 @@ const Router = express.Router()
 
 const controller = {
     global: {
-        authController: require('../controllers/Auth/authController'),
+        authController: require('../controllers/Auth/authController')
     },
     user: {
         homeController: require('../controllers/User/Home'),
@@ -15,7 +15,10 @@ const controller = {
     admin: {
         dashboardController: require('../controllers/Admin/Dashboard'),
         shelterController: require('../controllers/Admin/Shelters'),
-        busController: require('../controllers/Admin/Buses'),
+        busController: {
+            index: require('../controllers/Admin/Buses'),
+            busOperational: require('../controllers/Admin/Buses/operational')
+        },
         corridorController: {
             index: require('../controllers/Admin/Corridors'),
             manage: require('../controllers/Admin/Corridors/manage')
@@ -34,6 +37,30 @@ Router.get('/register', controller.global.authController.getRegisterPage)
 Router.post('/register', controller.global.authController.postRegister)
 Router.post('/login', controller.global.authController.postLogin)
 Router.get('/logout', controller.global.authController.postLogout)
+
+Router.get('/login-bus', controller.global.authController.getBusLoginPage)
+Router.post('/login-bus', controller.global.authController.postLoginForBus)
+
+Router.get(
+    '/bus-operational',
+    middlewares.authMiddleware.tokenCheck,
+    middlewares.authMiddleware.roleCheck('bus'),
+    controller.admin.busController.busOperational.getBusOperationalPage
+)
+
+Router.post(
+    '/bus-operational/check-ticket',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheck('bus'),
+    controller.admin.busController.busOperational.cekTiket
+)
+
+Router.patch(
+    '/bus-operational/ticket-use',
+    middlewares.authMiddleware.tokenCheckByAPI,
+    middlewares.authMiddleware.roleCheck('bus'),
+    controller.admin.busController.busOperational.pakaiTiket
+)
 
 //=====================================================================
 // User Routes ===============================================================================>O<=================================
@@ -158,35 +185,35 @@ Router.get(
     '/buses',
     middlewares.authMiddleware.tokenCheck,
     middlewares.authMiddleware.roleCheck('admin'),
-    controller.admin.busController.getBusesPage
+    controller.admin.busController.index.getBusesPage
 )
 
 Router.get(
     '/buses/data',
     middlewares.authMiddleware.tokenCheckByAPI,
     middlewares.authMiddleware.roleCheckByAPI('admin'),
-    controller.admin.busController.getAllBuses
+    controller.admin.busController.index.getAllBuses
 )
 
 Router.post(
     '/buses/new',
     middlewares.authMiddleware.tokenCheckByAPI,
     middlewares.authMiddleware.roleCheckByAPI('admin'),
-    controller.admin.busController.craeteNewBus
+    controller.admin.busController.index.craeteNewBus
 )
 
 Router.put(
     '/buses/:id',
     middlewares.authMiddleware.tokenCheckByAPI,
     middlewares.authMiddleware.roleCheckByAPI('admin'),
-    controller.admin.busController.editBusById
+    controller.admin.busController.index.editBusById
 )
 
 Router.delete(
     '/buses/:id',
     middlewares.authMiddleware.tokenCheckByAPI,
     middlewares.authMiddleware.roleCheckByAPI('admin'),
-    controller.admin.busController.deleteBusById
+    controller.admin.busController.index.deleteBusById
 )
 
 Router.post(
@@ -194,7 +221,7 @@ Router.post(
     middlewares.authMiddleware.tokenCheckByAPI,
     middlewares.authMiddleware.roleCheckByAPI('admin'),
     middlewares.multerMiddleware.uploadExcel.single('excel_file'),
-    controller.admin.busController.createNewBusByImportExcel
+    controller.admin.busController.index.createNewBusByImportExcel
 )
 
 // Corridor Routes ===================================>

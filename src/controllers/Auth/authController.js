@@ -270,3 +270,84 @@ exports.mainRoute = (req, res, next) => {
         return res.redirect('/login')
     }
 }
+
+// controller for bus account bellow
+
+exports.getBusLoginPage = (req, res) => {
+    res.status(200).render('BusLogin', {
+        layout: 'BusLogin',
+        title: 'Masuk Akun Armada',
+        error: req.flash('error')[0]
+    })
+}
+
+exports.postLoginForBus = async (req, res) => {
+    let errors = {}
+    try {
+        const { username, password } = req.body
+
+        if (!username) {
+            errors.password = 'Kode Bus harus diisi.'
+        }
+
+        if (!password) {
+            errors.password = 'Password harus diisi.'
+        }
+
+        if (Object.keys(errors).length > 0) {
+            return res.render('BusLogin', {
+                title: 'Masuk | e-Tiket Trans Padang',
+                layout: 'BusLogin',
+                errors,
+                error: req.flash('error')[0],
+                oldData: { username }
+            })
+        }
+
+        const [getBus] = await __DB__.execute(
+            `SELECT * FROM armada WHERE kode_armada = ?`,
+            [username]
+        )
+
+        if (getBus.length === 0) {
+            return res.render('BusLogin', {
+                title: 'Masuk | e-Tiket Trans Padang',
+                layout: 'BusLogin',
+                errors: { username: 'Kode Bus tidak ditemukan' },
+                error: req.flash('error')[0],
+                oldData: { username }
+            })
+        }
+
+        const bus = getBus[0]
+        const comparePassword = await verifyPassword(password, bus.password)
+
+        if (!comparePassword) {
+            return res.render('BusLogin', {
+                title: 'Masuk | e-Tiket Trans Padang',
+                layout: 'BusLogin',
+                errors: { password: 'Password salah' },
+                error: req.flash('error')[0],
+                oldData: null
+            })
+        }
+
+        const SECRET_KEY = process.env.SECRET_KEY
+        const payload = {
+            _id: bus.id,
+            bus_code: bus.kode_armada,
+            role: 'bus',
+            plate_number: bus.nomor_polisi
+        }
+        const token = JWT.sign(payload, SECRET_KEY, { expiresIn: '12h' })
+
+        res.cookie('token', token, {
+            httpOnly: true,
+            maxAge: 12 * 60 * 60 * 1000
+        })
+
+        return res.redirect('/bus-operational')
+    } catch (error) {
+        console.log(error)
+    }
+}

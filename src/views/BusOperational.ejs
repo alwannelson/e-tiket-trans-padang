@@ -1,0 +1,1189 @@
+<% const bus = locals.busCode || '-' %>
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Scan Tiket - Operasional Bus</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Roboto', 'sans-serif']
+          },
+          colors: {
+            primary: '#0d3066',
+            secondary: '#F8FAFC',
+            tertiary: '#47d0f3',
+            support: '#000000',
+            border: '#E2E8F0',
+          }
+        }
+      }
+    }
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #ffffff;
+      color: #0d3066;
+    }
+
+    #reader {
+      width: 100%;
+      min-height: 300px;
+      border: 0 !important;
+    }
+
+    #reader video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover;
+      border-radius: 14px;
+    }
+
+    #reader__scan_region {
+      min-height: 300px;
+    }
+
+    #reader__dashboard,
+    #reader__header_message {
+      display: none !important;
+    }
+
+    #reader img {
+      display: none;
+    }
+
+    .scanner-frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #101828;
+    }
+
+    .scanner-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid rgba(71, 208, 243, .35);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    .status-panel {
+      transition: background .25s ease, border-color .25s ease;
+    }
+
+    .status-idle {
+      background: #ffffff;
+      border-color: #e2e8f0;
+    }
+
+    .status-loading {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .status-success {
+      background: #ecfdf5;
+      border-color: #86efac;
+    }
+
+    .status-warning {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+
+    .status-danger {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .status-icon {
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      flex-shrink: 0;
+    }
+
+    .scan-pulse {
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .45;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen font-sans antialiased">
+
+  <!-- START OVERLAY -->
+  <div id="startOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-white p-6">
+
+    <div class="w-full max-w-sm text-center">
+
+      <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/5">
+        <svg class="h-10 w-10 text-primary" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7V5a1 1 0 011-1h2m10 0h2a1 1 0 011 1v2M4 17v2a1 1 0 001 1h2m10 0h2a1 1 0 001-1v-2M7 12h10" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 9h6v6H9z" />
+        </svg>
+      </div>
+
+      <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary/50">
+        Trans Padang
+      </p>
+
+      <h2 class="mt-3 text-2xl font-extrabold text-primary">
+        Scanner Tiket
+      </h2>
+
+      <p class="mt-2 text-sm leading-relaxed text-slate-500">
+        Sistem pemeriksaan tiket penumpang bus
+        <span class="font-bold text-primary"><%= bus %></span>.
+        Aktifkan kamera dan suara untuk memulai.
+      </p>
+
+      <div class="mt-6 rounded-xl border border-border bg-secondary p-4 text-left">
+        <div class="flex items-center gap-3">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-primary">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.5-3v10L15 14M5 6h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" />
+            </svg>
+          </span>
+          <div>
+            <p class="text-sm font-bold text-primary">Kamera dan audio</p>
+            <p class="text-xs text-slate-500">Pastikan izin kamera dan volume aktif.</p>
+          </div>
+        </div>
+      </div>
+
+      <p id="startError" role="alert" class="mt-4 hidden rounded-xl bg-red-50 p-3 text-left text-sm text-red-700"></p>
+
+      <button id="startBtn" type="button" class="mt-6 w-full rounded-xl bg-primary px-6 py-4 font-bold text-white shadow-lg shadow-primary/15 transition hover:bg-primary/90 active:scale-[.98] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        Mulai Scanner
+      </button>
+
+      <p class="mt-4 text-xs text-slate-400">
+        Trans Padang · Sistem Operasional
+      </p>
+
+    </div>
+  </div>
+
+
+  <!-- MAIN -->
+  <main class="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
+
+    <!-- HEADER -->
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
+
+      <div class="flex items-center gap-3">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
+          <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16V5a2 2 0 012-2h12a2 2 0 012 2v11M4 16h16M4 16l-1 4h18l-1-4M8 7h8M8 11h8" />
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="text-lg font-extrabold text-primary">
+            Scanner Tiket
+          </h1>
+          <p class="text-sm text-slate-500">Trans Padang · Operasional</p>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-border bg-secondary px-5 py-2.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          Kode Bus
+        </p>
+        <p class="text-xl font-black tracking-wide text-primary">
+          <%= bus %>
+        </p>
+      </div>
+
+    </header>
+
+
+    <!-- CONTENT -->
+    <section class="grid flex-1 gap-6 lg:grid-cols-[1.2fr_.8fr]">
+
+      <!-- CAMERA -->
+      <div class="flex flex-col gap-4">
+
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-primary">Pemindaian QR Code</h2>
+            <p class="mt-1 text-xs text-slate-400">
+              Arahkan kode QR tiket ke area kamera.
+            </p>
+          </div>
+
+          <span id="chip" class="flex items-center gap-2 rounded-full border border-border bg-secondary px-3 py-2 text-xs font-bold text-slate-500">
+            <span class="h-2 w-2 rounded-full bg-slate-400"></span>
+            Kamera mati
+          </span>
+        </div>
+
+        <div class="scanner-frame shadow-sm">
+          <div id="reader"></div>
+
+          <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div class="relative h-52 w-52 max-w-[70%] rounded-2xl border-2 border-tertiary/80">
+              <span class="absolute -left-0.5 -top-0.5 h-6 w-6 rounded-tl-xl border-l-4 border-t-4 border-tertiary"></span>
+              <span class="absolute -right-0.5 -top-0.5 h-6 w-6 rounded-tr-xl border-r-4 border-t-4 border-tertiary"></span>
+              <span class="absolute -bottom-0.5 -left-0.5 h-6 w-6 rounded-bl-xl border-b-4 border-l-4 border-tertiary"></span>
+              <span class="absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-br-xl border-b-4 border-r-4 border-tertiary"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3 rounded-xl border border-border bg-secondary p-4">
+          <svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-primary/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M12 22a10 10 0 110-20 10 10 0 010 20z" />
+          </svg>
+          <p class="text-xs leading-relaxed text-slate-500">
+            Pastikan QR Code terlihat jelas dan berada di dalam area pemindaian.
+            Sistem akan memeriksa validitas tiket secara otomatis.
+          </p>
+        </div>
+
+      </div>
+
+
+      <!-- RESULT PANEL -->
+      <div class="flex flex-col gap-4">
+
+        <div>
+          <h2 class="font-bold text-primary">Hasil Pemeriksaan</h2>
+          <p class="mt-1 text-xs text-slate-400">
+            Informasi status tiket penumpang.
+          </p>
+        </div>
+
+        <div id="panel" aria-live="assertive" aria-atomic="true" class="status-panel status-idle flex min-h-[280px] flex-col justify-between rounded-2xl border p-6 shadow-sm">
+
+          <div>
+            <div id="statusIcon" class="status-icon bg-primary/5 text-primary">
+
+              <svg class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7V5a1 1 0 011-1h2m10 0h2a1 1 0 011 1v2M4 17v2a1 1 0 001 1h2m10 0h2a1 1 0 001-1v-2M7 12h10" />
+              </svg>
+
+            </div>
+
+            <p id="resultTitle" class="mt-6 text-2xl font-extrabold leading-tight text-primary">
+              Menunggu Pemindaian
+            </p>
+
+            <p id="resultDetail" class="mt-3 text-sm leading-relaxed text-slate-500">
+              Silakan arahkan QR Code tiket penumpang ke kamera.
+            </p>
+          </div>
+
+          <div class="mt-8 border-t border-current/10 pt-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500">
+                  Penumpang naik
+                </p>
+                <p class="mt-1 text-4xl font-black text-primary" id="count">
+                  0
+                </p>
+              </div>
+
+              <div class="rounded-xl bg-white/80 px-4 py-3 text-right">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Status Sistem
+                </p>
+                <p id="systemStatus" class="mt-1 text-xs font-bold text-emerald-600">
+                  Standby
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- INFO -->
+        <div class="rounded-2xl border border-border bg-white p-5">
+          <p class="text-sm font-bold text-primary">Informasi Scanner</p>
+
+          <div class="mt-4 space-y-3 text-xs text-slate-500">
+            <div class="flex items-center justify-between">
+              <span>Mode pemindaian</span>
+              <span class="font-bold text-primary">Otomatis</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>Notifikasi suara</span>
+              <span class="font-bold text-primary">Aktif</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>Perangkat</span>
+              <span class="font-bold text-primary">Kamera belakang</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span>Suara</span>
+              <span id="voiceName" class="max-w-[60%] truncate text-right font-bold text-primary">Memuat suara...</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <footer class="border-t border-border py-4 text-center">
+      <p class="text-xs text-slate-400">
+        Trans Padang · Sistem Pemeriksaan E-Ticket
+      </p>
+    </footer>
+
+  </main>
+
+
+  <script>
+    (() => {
+
+      // ================= CONFIG =================
+
+      const API = {
+        cek: '/bus-operational/check-ticket',
+        pakai: '/bus-operational/ticket-use'
+      };
+
+      const REQUEST_TIMEOUT_MS = 10000;
+      const SAME_TOKEN_LOCK_MS = 10000;
+      const UNLOCK_DELAY_MS = 800;
+
+      const VIEW = {
+        BERHASIL: {
+          tone: 'success',
+          title: 'Tiket Berhasil!',
+          voice: (d) => {
+            const nama = toTitleCase(d.nama_penumpang);
+            const jenis = d.jenis ? String(d.jenis).trim() : '';
+            let text = 'Tiket berhasil dipindai.';
+            if (nama) text += ' Atas nama ' + nama + (jenis ? ', jenis ' + jenis : '') + '.';
+            else if (jenis) text += ' Jenis ' + jenis + '.';
+            return text;
+          }
+        },
+
+        SUDAH_DIPAKAI: {
+          tone: 'warning',
+          title: 'Tiket Sudah Digunakan',
+          voice: 'Maaf, tiket ini sudah digunakan.'
+        },
+
+        KADALUARSA: {
+          tone: 'warning',
+          title: 'Tiket Kedaluwarsa',
+          voice: 'Maaf, tiket Anda telah kedaluwarsa.'
+        },
+
+        TIDAK_VALID: {
+          tone: 'danger',
+          title: 'Tiket Tidak Valid',
+          voice: 'Maaf, QR Code yang Anda pindai tidak valid.'
+        },
+
+        SERVER_ERROR: {
+          tone: 'danger',
+          title: 'Kesalahan Sistem',
+          voice: 'Maaf, telah terjadi kesalahan pada sistem. Harap coba lagi nanti.'
+        },
+
+        // Di bawah ini kasus yang butuh tindakan berbeda dari operator.
+        // Kalau mau disamakan dengan SERVER_ERROR, salin saja kalimat di atas.
+        AKUN_TANPA_BUS: {
+          tone: 'danger',
+          title: 'Akun Belum Terdaftar',
+          voice: 'Maaf, akun ini belum memiliki kode bus. Silakan hubungi admin.'
+        },
+
+        SESI: {
+          tone: 'danger',
+          title: 'Sesi Berakhir',
+          voice: 'Maaf, sesi Anda telah berakhir. Silakan masuk kembali.'
+        },
+
+        NETWORK: {
+          tone: 'danger',
+          title: 'Koneksi Terputus',
+          voice: 'Maaf, koneksi ke server terputus. Harap periksa jaringan Anda.'
+        }
+      };
+
+      // "BUDI SANTOSO" -> "Budi Santoso" supaya tidak dieja huruf per huruf oleh mesin suara
+      function toTitleCase(text) {
+        return String(text || '')
+          .trim()
+          .toLowerCase()
+          .replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+      }
+
+      function resolveVoice(view, data) {
+        return typeof view.voice === 'function' ?
+          view.voice(data || {}) :
+          view.voice;
+      }
+
+
+      // ================= ELEMENT =================
+
+      const $ = id => document.getElementById(id);
+
+      const el = {
+        overlay: $('startOverlay'),
+        startBtn: $('startBtn'),
+        startError: $('startError'),
+
+        panel: $('panel'),
+        title: $('resultTitle'),
+        detail: $('resultDetail'),
+        icon: $('statusIcon'),
+
+        chip: $('chip'),
+        count: $('count'),
+        systemStatus: $('systemStatus')
+      };
+
+
+      // ================= STATE =================
+
+      let scanner = null;
+      let busy = false;
+      let lastToken = null;
+      let lastAt = 0;
+      let total = 0;
+      let wakeLock = null;
+
+      let audioCtx = null;
+      let idVoice = null;
+
+
+      // ================= ICON =================
+
+      const ICONS = {
+        idle: `
+        <svg class="h-8 w-8" fill="none" stroke="currentColor"
+             stroke-width="1.7" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M4 7V5a1 1 0 011-1h2m10 0h2a1 1 0 011 1v2M4 17v2a1 1 0 001 1h2m10 0h2a1 1 0 001-1v-2M7 12h10"/>
+        </svg>
+      `,
+
+        loading: `
+        <svg class="h-8 w-8 animate-spin" fill="none"
+             stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" opacity=".25"/>
+          <path d="M21 12a9 9 0 00-9-9"/>
+        </svg>
+      `,
+
+        success: `
+        <svg class="h-8 w-8" fill="none" stroke="currentColor"
+             stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M5 12l4 4L19 6"/>
+        </svg>
+      `,
+
+        warning: `
+        <svg class="h-8 w-8" fill="none" stroke="currentColor"
+             stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 9v4m0 4h.01M10.3 3.9L2.8 17a2 2 0 001.7 3h15a2 2 0 001.7-3l-7.5-13.1a2 2 0 00-3.4 0z"/>
+        </svg>
+      `,
+
+        danger: `
+        <svg class="h-8 w-8" fill="none" stroke="currentColor"
+             stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      `
+      };
+
+
+      // ================= VOICE INDONESIA =================
+
+      // Isi untuk memaksa suara tertentu (cocok sebagian nama, tidak peka huruf besar-kecil).
+      // Contoh: 'Gadis' (Edge), 'Google Bahasa Indonesia' (Chrome), 'Damayanti' (iPhone/Mac).
+      // Biarkan kosong untuk otomatis.
+      const PREFERRED_VOICE = '';
+
+      function voiceScore(v) {
+        const lang = (v.lang || '').toLowerCase().replace('_', '-');
+
+        // Android lama kadang memakai kode 'in' untuk Bahasa Indonesia
+        if (!lang.startsWith('id') && !lang.startsWith('in-')) return -1;
+
+        const name = (v.name || '').toLowerCase();
+        let score = 10;
+
+        if (PREFERRED_VOICE && name.includes(PREFERRED_VOICE.toLowerCase())) score += 100;
+        if (/natural|online/.test(name)) score += 5;
+        if (/google/.test(name)) score += 3;
+        if (lang === 'id-id') score += 1;
+
+        return score;
+      }
+
+      function updateVoiceLabel(totalVoices) {
+        const label = document.getElementById('voiceName');
+        if (!label) return;
+
+        if (idVoice) {
+          label.textContent = idVoice.name;
+          label.className = 'max-w-[60%] truncate text-right font-bold text-primary';
+        } else if (!totalVoices) {
+          label.textContent = 'Memuat suara...';
+          label.className = 'text-right font-bold text-slate-400';
+        } else {
+          label.textContent = 'Suara Indonesia belum terpasang';
+          label.className = 'text-right font-bold text-red-600';
+        }
+      }
+
+      function pickVoice() {
+        if (!('speechSynthesis' in window)) return;
+
+        const voices = speechSynthesis.getVoices();
+
+        const best = voices
+          .map(v => ({
+            v,
+            s: voiceScore(v)
+          }))
+          .filter(x => x.s >= 0)
+          .sort((a, b) => b.s - a.s)[0];
+
+        idVoice = best ? best.v : null;
+        updateVoiceLabel(voices.length);
+      }
+
+      if ('speechSynthesis' in window) {
+        pickVoice();
+        speechSynthesis.addEventListener('voiceschanged', pickVoice);
+      }
+
+
+      function speak(text) {
+        return new Promise(resolve => {
+
+          if (!('speechSynthesis' in window) || !text) {
+            resolve();
+            return;
+          }
+
+          speechSynthesis.cancel();
+          pickVoice();
+
+          const utterance = new SpeechSynthesisUtterance(text);
+
+          // Pakai kode bahasa milik suara yang terpilih supaya tidak jatuh ke suara Inggris
+          utterance.lang = idVoice ? idVoice.lang : 'id-ID';
+          utterance.rate = 0.92;
+          utterance.pitch = 1;
+          utterance.volume = 1;
+
+          if (idVoice) utterance.voice = idVoice;
+
+          let completed = false;
+
+          const finish = () => {
+            if (completed) return;
+            completed = true;
+            clearTimeout(timer);
+            resolve();
+          };
+
+          const timer = setTimeout(finish, 10000);
+
+          utterance.onend = finish;
+          utterance.onerror = finish;
+
+          speechSynthesis.speak(utterance);
+        });
+      }
+
+
+      // ================= AUDIO ENGINE =================
+
+      async function initAudio() {
+        try {
+          if (!audioCtx) {
+            audioCtx = new(
+              window.AudioContext ||
+              window.webkitAudioContext
+            )();
+          }
+
+          if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+          }
+        } catch (error) {
+          console.warn('Audio tidak tersedia:', error);
+        }
+      }
+
+
+      // Membuat nada dengan envelope agar tidak terdengar kasar.
+      function playNote(freq, start, duration, volume, type = 'sine') {
+        if (!audioCtx || audioCtx.state !== 'running') return;
+
+        const oscillator = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(
+          volume, start + 0.025
+        );
+        gain.gain.exponentialRampToValueAtTime(
+          0.0001, start + duration
+        );
+
+        oscillator.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.03);
+      }
+
+
+      // Sound effect sukses: efek kemenangan singkat seperti "ckrengg".
+      async function playSuccessSound() {
+        await initAudio();
+
+        if (!audioCtx || audioCtx.state !== 'running') return;
+
+        const now = audioCtx.currentTime;
+
+        // Lapisan nada untuk menghasilkan suara yang lebih berisi.
+        playNote(659.25, now, 0.38, 0.13, 'sine');
+        playNote(830.61, now + 0.035, 0.48, 0.12, 'triangle');
+        playNote(987.77, now + 0.08, 0.62, 0.10, 'sine');
+        playNote(1318.51, now + 0.12, 0.75, 0.07, 'sine');
+
+        // Harmonik ringan untuk kesan metalik / chime.
+        playNote(1975.53, now + 0.10, 0.35, 0.025, 'sine');
+      }
+
+
+      // Sound effect warning: nada peringatan yang lembut.
+      async function playWarningSound() {
+        await initAudio();
+
+        if (!audioCtx || audioCtx.state !== 'running') return;
+
+        const now = audioCtx.currentTime;
+
+        playNote(587.33, now, 0.24, 0.09, 'sine');
+        playNote(493.88, now + 0.22, 0.35, 0.08, 'sine');
+      }
+
+
+      // Sound effect gagal: nada rendah, tegas, tetapi tidak mengganggu.
+      async function playFailureSound() {
+        await initAudio();
+
+        if (!audioCtx || audioCtx.state !== 'running') return;
+
+        const now = audioCtx.currentTime;
+
+        playNote(349.23, now, 0.22, 0.11, 'triangle');
+        playNote(261.63, now + 0.25, 0.38, 0.10, 'triangle');
+      }
+
+
+      // ================= UI =================
+
+      function setChip(text, active = false) {
+        el.chip.innerHTML = `
+        <span class="h-2 w-2 rounded-full ${
+          active ? 'bg-emerald-500 scan-pulse' : 'bg-slate-400'
+        }"></span>
+        ${text}
+      `;
+      }
+
+
+      function render(tone, title, detail = '') {
+
+        const classes = {
+          idle: 'status-idle',
+          loading: 'status-loading',
+          success: 'status-success',
+          warning: 'status-warning',
+          danger: 'status-danger'
+        };
+
+        const iconColors = {
+          idle: 'bg-primary/5 text-primary',
+          loading: 'bg-slate-200 text-slate-600',
+          success: 'bg-emerald-100 text-emerald-700',
+          warning: 'bg-amber-100 text-amber-700',
+          danger: 'bg-red-100 text-red-700'
+        };
+
+        const titleColors = {
+          idle: 'text-primary',
+          loading: 'text-slate-700',
+          success: 'text-emerald-800',
+          warning: 'text-amber-800',
+          danger: 'text-red-800'
+        };
+
+        el.panel.className =
+          'status-panel flex min-h-[280px] flex-col justify-between rounded-2xl border p-6 shadow-sm ' +
+          classes[tone];
+
+        el.icon.className =
+          'status-icon ' + iconColors[tone];
+
+        el.icon.innerHTML = ICONS[tone];
+
+        el.title.className =
+          'mt-6 text-2xl font-extrabold leading-tight ' +
+          titleColors[tone];
+
+        el.title.textContent = title;
+        el.detail.textContent = detail;
+
+        const statusLabels = {
+          idle: 'Standby',
+          loading: 'Memeriksa',
+          success: 'Berhasil',
+          warning: 'Peringatan',
+          danger: 'Gagal'
+        };
+
+        el.systemStatus.textContent = statusLabels[tone];
+
+        const statusColors = {
+          idle: 'text-slate-500',
+          loading: 'text-slate-600',
+          success: 'text-emerald-600',
+          warning: 'text-amber-600',
+          danger: 'text-red-600'
+        };
+
+        el.systemStatus.className =
+          'mt-1 text-xs font-bold ' + statusColors[tone];
+      }
+
+
+      function fmtDate(value) {
+        const d = new Date(value);
+
+        if (isNaN(d)) return '';
+
+        return d.toLocaleString('id-ID', {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        });
+      }
+
+
+      function detailFor(code, data, message) {
+
+        const nama = data?.nama_penumpang || '';
+
+        switch (code) {
+
+          case 'BERHASIL':
+            return nama ?
+              'Penumpang: ' + nama + (data?.jenis ? ' (' + data.jenis + ')' : '') + '. Silakan masuk ke bus.' :
+              'Tiket telah diverifikasi dan berhasil digunakan.';
+
+          case 'SUDAH_DIPAKAI':
+            return [
+              nama,
+              data?.bus_code ?
+              'Sudah digunakan di bus ' + data.bus_code :
+              ''
+            ].filter(Boolean).join('. ');
+
+          case 'KADALUARSA':
+            return data?.kadaluarsa ?
+              'Berlaku sampai ' + fmtDate(data.kadaluarsa) :
+              'Masa berlaku tiket telah berakhir.';
+
+          case 'TIDAK_VALID':
+            return 'QR Code tidak dikenali oleh sistem.';
+
+          case 'NETWORK':
+            return 'Periksa koneksi internet, lalu coba kembali.';
+
+          default:
+            return message || '';
+        }
+      }
+
+
+      // ================= API =================
+
+      async function api(url, method, token) {
+
+        const ctrl = new AbortController();
+
+        const timer = setTimeout(
+          () => ctrl.abort(),
+          REQUEST_TIMEOUT_MS
+        );
+
+        try {
+
+          const res = await fetch(url, {
+            method,
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              token
+            }),
+            signal: ctrl.signal
+          });
+
+          const isJson = (
+            res.headers.get('content-type') || ''
+          ).includes('application/json');
+
+          if (!isJson) {
+
+            const expired =
+              res.redirected ||
+              res.status === 401 ||
+              res.status === 403;
+
+            return {
+              code: expired ? 'SESI' : 'SERVER_ERROR'
+            };
+          }
+
+          const body = await res.json();
+
+          return body?.code ?
+            body : {
+              code: 'SERVER_ERROR'
+            };
+
+        } catch (error) {
+
+          return {
+            code: 'NETWORK'
+          };
+
+        } finally {
+
+          clearTimeout(timer);
+
+        }
+      }
+
+
+      // ================= SCAN FLOW =================
+
+      async function handleScan(rawText) {
+
+        const token = (rawText || '').trim();
+
+        if (!token || busy) return;
+
+        const now = Date.now();
+
+        if (
+          token === lastToken &&
+          now - lastAt < SAME_TOKEN_LOCK_MS
+        ) return;
+
+        busy = true;
+
+        lastToken = token;
+        lastAt = now;
+
+        setChip('Memeriksa tiket...', true);
+
+        render(
+          'loading',
+          'Memeriksa Tiket...',
+          'Mohon tunggu, sistem sedang memvalidasi QR Code.'
+        );
+
+        let result = await api(API.cek, 'POST', token);
+
+        if (result.code === 'VALID') {
+          result = await api(API.pakai, 'PATCH', token);
+        }
+
+        await finish(result);
+      }
+
+
+      // ================= RESULT =================
+
+      async function finish(result) {
+
+        const view = VIEW[result.code] || VIEW.SERVER_ERROR;
+
+        const detail = detailFor(
+          result.code,
+          result.data,
+          result.message
+        );
+
+        render(view.tone, view.title, detail);
+
+        if (result.code === 'BERHASIL') {
+
+          total += 1;
+          el.count.textContent = String(total);
+
+          // Sound effect sukses terlebih dahulu.
+          await playSuccessSound();
+
+          // Beri jeda agar efek sukses terdengar sebelum voice.
+          await new Promise(resolve => setTimeout(resolve, 650));
+
+        } else if (view.tone === 'warning') {
+
+          await playWarningSound();
+
+          await new Promise(resolve => setTimeout(resolve, 300));
+
+        } else {
+
+          await playFailureSound();
+
+          await new Promise(resolve => setTimeout(resolve, 350));
+
+        }
+
+        // Voice notification dibacakan setelah sound effect.
+        await speak(resolveVoice(view, result.data));
+
+        await new Promise(resolve =>
+          setTimeout(resolve, UNLOCK_DELAY_MS)
+        );
+
+        lastAt = Date.now();
+        busy = false;
+
+        setChip('Siap scan', true);
+      }
+
+
+      // ================= CAMERA =================
+
+      function cameraErrorMessage(err) {
+
+        const text = String(err && (err.message || err));
+
+        if (!window.isSecureContext) {
+          return 'Kamera hanya bisa digunakan melalui HTTPS atau localhost.';
+        }
+
+        if (/NotAllowed|Permission/i.test(text)) {
+          return 'Izin kamera ditolak. Izinkan kamera melalui pengaturan browser.';
+        }
+
+        if (/NotFound|Requested device not found/i.test(text)) {
+          return 'Kamera tidak ditemukan pada perangkat ini.';
+        }
+
+        if (/NotReadable|in use/i.test(text)) {
+          return 'Kamera sedang digunakan aplikasi lain.';
+        }
+
+        return 'Kamera gagal dinyalakan: ' + text;
+      }
+
+
+      async function startCamera() {
+
+        if (!scanner) {
+
+          scanner = new Html5Qrcode('reader', {
+            formatsToSupport: [
+              Html5QrcodeSupportedFormats.QR_CODE
+            ],
+            verbose: false
+          });
+
+        }
+
+        await scanner.start({
+            facingMode: 'environment'
+          }, {
+            fps: 10,
+            aspectRatio: 1,
+
+            qrbox: (w, h) => {
+              const s = Math.floor(Math.min(w, h) * 0.7);
+
+              return {
+                width: s,
+                height: s
+              };
+            }
+          },
+
+          decodedText => handleScan(decodedText),
+
+          () => {}
+        );
+
+        setChip('Siap scan', true);
+      }
+
+
+      // ================= WAKE LOCK =================
+
+      async function requestWakeLock() {
+
+        try {
+
+          if ('wakeLock' in navigator) {
+            wakeLock = await navigator.wakeLock.request('screen');
+          }
+
+        } catch (_) {}
+
+      }
+
+
+      document.addEventListener('visibilitychange', async () => {
+
+        if (
+          document.visibilityState !== 'visible' ||
+          !scanner
+        ) return;
+
+        requestWakeLock();
+
+        try {
+
+          if (
+            scanner.getState() !==
+            Html5QrcodeScannerState.SCANNING
+          ) {
+            await startCamera();
+          }
+
+        } catch (err) {
+
+          setChip('Kamera terhenti');
+
+          render(
+            'danger',
+            'Kamera Terhenti',
+            cameraErrorMessage(err)
+          );
+
+        }
+
+      });
+
+
+      // ================= START BUTTON =================
+
+      el.startBtn.addEventListener('click', async () => {
+
+        el.startError.classList.add('hidden');
+
+        el.startBtn.disabled = true;
+        el.startBtn.textContent = 'Menyiapkan Scanner...';
+
+        try {
+
+          // Aktifkan audio melalui interaksi pengguna.
+          await initAudio();
+
+          // Muat voice Bahasa Indonesia.
+          pickVoice();
+
+          await startCamera();
+
+          requestWakeLock();
+
+          el.overlay.classList.add('hidden');
+
+          render(
+            'idle',
+            'Menunggu Pemindaian',
+            'Silakan arahkan QR Code tiket penumpang ke kamera.'
+          );
+
+          setChip('Siap scan', true);
+
+          // Pengumuman awal.
+          await speak('Scanner siap digunakan.');
+
+        } catch (err) {
+
+          el.startError.textContent =
+            cameraErrorMessage(err);
+
+          el.startError.classList.remove('hidden');
+
+          el.startBtn.textContent = 'Coba Lagi';
+
+        } finally {
+
+          el.startBtn.disabled = false;
+
+        }
+
+      });
+
+    })();
+  </script>
+
+</body>
+
+</html>
